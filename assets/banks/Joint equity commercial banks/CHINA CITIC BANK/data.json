@@ -1,0 +1,28 @@
+{
+  "bank": {
+    "native_name": "中信银行",
+    "english_name": "CHINA CITIC BANK",
+    "region": "CN",
+    "url": "https://www.citicbank.com",
+    "tag": "stock",
+    "province": "广东",
+    "logo": "logo.svg"
+  },
+  "cards": [
+
+    {
+      "name": "魔兽世界万事达联名借记卡",
+      "type": "Debit",
+      "organization": "MasterCard",
+      "tier": "Platinum",
+      "bin": "528225",
+      "currency": ["CNY"],
+      "desc": "",
+      "benefit": "",
+      "ext": "jpeg",
+      "status": "active",
+      "acquired": "2026-10-31",
+      "branch": "中信银行广州琶洲支行"
+    }
+  ]
+}

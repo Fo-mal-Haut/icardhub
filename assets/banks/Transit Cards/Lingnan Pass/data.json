@@ -22,6 +22,18 @@
       "status": "active",
       "acquired": "",
       "virtual": true
+    },
+    {
+      "name": "广州地铁一日票",
+      "type": "Transit",
+      "tier": "",
+      "currency": ["CNY"],
+      "desc": "广交会70周年一日票纪念票，面额20元人民币",
+      "benefit": "",
+      "ext": "jpeg",
+      "status": "active",
+      "acquired": "",
+      "virtual": false
     }
   ]
 }
