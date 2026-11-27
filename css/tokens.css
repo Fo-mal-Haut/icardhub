@@ -1,0 +1,161 @@
+/* Google Material 3 + Bento Design Tokens
+ * Surface Tonal Elevation (borderless), large Bento radii (24px–40px),
+ * low-saturation palette, geometric sans headings + monospace data/annotations.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Typography */
+  --font-display:
+    "Avenir Next", "Plus Jakarta Sans", "Outfit", "Century Gothic",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Bento Radii (24px – 40px) */
+  --radius-bento-xl: 36px;
+  --radius-bento-lg: 28px;
+  --radius-bento-md: 24px;
+  --radius-bento-sm: 18px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container-max: 1220px;
+  --nav-height: 68px;
+
+  /* Material 3 Surface Tonal Elevation — Light (Borderless) */
+  --bg: #f1f3f6;
+  --surface: #ffffff;
+  --surface-card: #ffffff;
+  --surface-container-low: #e9ecf1;
+  --surface-container: #e1e5ec;
+  --surface-container-high: #d7dce5;
+  --surface-container-highest: #ccd3de;
+  --surface-elevated: rgba(255, 255, 255, 0.9);
+  --nav-bg: rgba(241, 243, 246, 0.84);
+
+  /* On-Surface Text */
+  --text: #1a1d21;
+  --text-secondary: #434952;
+  --muted: #6c7480;
+  --divider: rgba(26, 29, 33, 0.06);
+
+  /* Low-Saturation M3 Accent (Muted Slate Blue) */
+  --accent: #4e6780;
+  --accent-strong: #354c63;
+  --accent-container: #dce5ee;
+  --on-accent-container: #1b3146;
+  --accent-ring: rgba(78, 103, 128, 0.22);
+
+  /* Low-Saturation Semantic Containers */
+  --positive: #376e55;
+  --positive-container: #dcece4;
+  --warning: #8c642e;
+  --warning-container: #f4ead8;
+  --danger: #a34949;
+  --danger-container: #f4e1e1;
+
+  /* Card Stage & Watermark */
+  --card-stage: #eaedf2;
+  --watermark: rgba(26, 29, 33, 0.045);
+
+  /* Soft M3 Elevation (used sparingly for floating overlays & hover lift) */
+  --shadow-subtle: 0 2px 10px rgba(26, 29, 33, 0.04);
+  --shadow-hover: 0 14px 36px rgba(26, 29, 33, 0.08);
+  --shadow-overlay: 0 20px 54px rgba(26, 29, 33, 0.14);
+  --shadow-card-art:
+    0 12px 26px rgba(26, 29, 33, 0.16), 0 2px 6px rgba(26, 29, 33, 0.06);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Material 3 Surface Tonal Elevation — Dark (Borderless) */
+  --bg: #111317;
+  --surface: #191c22;
+  --surface-card: #191c22;
+  --surface-container-low: #20242c;
+  --surface-container: #272c35;
+  --surface-container-high: #303642;
+  --surface-container-highest: #3a414f;
+  --surface-elevated: rgba(32, 36, 44, 0.92);
+  --nav-bg: rgba(17, 19, 23, 0.84);
+
+  /* On-Surface Text */
+  --text: #e6e9ef;
+  --text-secondary: #b7bec9;
+  --muted: #86909e;
+  --divider: rgba(230, 233, 239, 0.07);
+
+  /* Low-Saturation M3 Accent — Dark */
+  --accent: #a5bfd9;
+  --accent-strong: #c6dbf0;
+  --accent-container: #2b3f54;
+  --on-accent-container: #d9e8f7;
+  --accent-ring: rgba(165, 191, 217, 0.25);
+
+  /* Low-Saturation Semantic Containers — Dark */
+  --positive: #8cc2a6;
+  --positive-container: #1f362b;
+  --warning: #dcba86;
+  --warning-container: #382c1a;
+  --danger: #dc9494;
+  --danger-container: #3a2223;
+
+  --card-stage: #22262f;
+  --watermark: rgba(230, 233, 239, 0.05);
+
+  --shadow-subtle: 0 2px 12px rgba(0, 0, 0, 0.24);
+  --shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.36);
+  --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.52);
+  --shadow-card-art:
+    0 14px 30px rgba(0, 0, 0, 0.44), 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #111317;
+    --surface: #191c22;
+    --surface-card: #191c22;
+    --surface-container-low: #20242c;
+    --surface-container: #272c35;
+    --surface-container-high: #303642;
+    --surface-container-highest: #3a414f;
+    --surface-elevated: rgba(32, 36, 44, 0.92);
+    --nav-bg: rgba(17, 19, 23, 0.84);
+
+    --text: #e6e9ef;
+    --text-secondary: #b7bec9;
+    --muted: #86909e;
+    --divider: rgba(230, 233, 239, 0.07);
+
+    --accent: #a5bfd9;
+    --accent-strong: #c6dbf0;
+    --accent-container: #2b3f54;
+    --on-accent-container: #d9e8f7;
+    --accent-ring: rgba(165, 191, 217, 0.25);
+
+    --positive: #8cc2a6;
+    --positive-container: #1f362b;
+    --warning: #dcba86;
+    --warning-container: #382c1a;
+    --danger: #dc9494;
+    --danger-container: #3a2223;
+
+    --card-stage: #22262f;
+    --watermark: rgba(230, 233, 239, 0.05);
+
+    --shadow-subtle: 0 2px 12px rgba(0, 0, 0, 0.24);
+    --shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.36);
+    --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.52);
+    --shadow-card-art:
+      0 14px 30px rgba(0, 0, 0, 0.44), 0 2px 8px rgba(0, 0, 0, 0.28);
+  }
+}
