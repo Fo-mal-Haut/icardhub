@@ -32,7 +32,29 @@ HTML_FILES = (
 )
 ROOT_MARKDOWN_PAGES = (("docs/link.md", "link.html", "link"),)
 STATIC_DIRS = ("assets", "css", "js")
-PRELOADED_SCRIPT = '<script src="js/generated/site-data.js"></script>'
+PAGE_DATA_SCRIPTS: dict[str, tuple[str, ...]] = {
+    "index.html": (
+        "js/generated/site-meta.js",
+        "js/generated/cards-data.js",
+    ),
+    "credit.html": (
+        "js/generated/site-meta.js",
+        "js/generated/cards-data.js",
+    ),
+    "bin.html": (
+        "js/generated/site-meta.js",
+        "js/generated/cards-data.js",
+    ),
+    "withdrawal.html": (
+        "js/generated/site-meta.js",
+        "js/generated/cards-data.js",
+        "js/generated/regions-data.js",
+    ),
+    "referral.html": (
+        "js/generated/site-meta.js",
+        "js/generated/referral-data.js",
+    ),
+}
 PRELOADED_MARKER = '<script src="js/common.js"></script>'
 DEV_RELOAD_SCRIPT = """<script>
 (() => {
@@ -219,23 +241,59 @@ def build_site_data() -> dict[str, object]:
     }
 
 
-def write_site_data(output_dir: Path, data: dict[str, object]) -> None:
+def write_generated_data_script(path: Path, payload_data: dict[str, object]) -> None:
     payload = json.dumps(
-        data,
+        payload_data,
         ensure_ascii=False,
         separators=(",", ":"),
     )
-    content = f"window.__CARDS_VIEWER_DATA__ = {payload};\n"
-    write_text(output_dir / "js" / "generated" / "site-data.js", content)
+    content = (
+        "window.__CARDS_VIEWER_DATA__ = Object.assign("
+        f"window.__CARDS_VIEWER_DATA__ || {{}}, {payload});\n"
+    )
+    write_text(path, content)
+
+
+def write_site_data(output_dir: Path, data: dict[str, object]) -> None:
+    generated_dir = output_dir / "js" / "generated"
+    # Remove legacy monolithic site-data.js if present in dev builds.
+    remove_path(generated_dir / "site-data.js")
+
+    slices: dict[str, dict[str, object]] = {
+        "site-meta.js": {
+            "generatedAt": data["generatedAt"],
+            "footerLinks": data["footerLinks"],
+        },
+        "cards-data.js": {
+            "manifest": data["manifest"],
+            "manifestCategories": data["manifestCategories"],
+            "banks": data["banks"],
+            "bankToCategory": data["bankToCategory"],
+            "binOverlays": data["binOverlays"],
+        },
+        "regions-data.js": {
+            "regions": data["regions"],
+        },
+        "referral-data.js": {
+            "referral": data["referral"],
+        },
+    }
+
+    for filename, slice_data in slices.items():
+        write_generated_data_script(generated_dir / filename, slice_data)
 
 
 def write_html_files(output_dir: Path) -> None:
     for name in HTML_FILES:
         source = (HTML_DIR / name).read_text(encoding="utf-8")
-        if PRELOADED_SCRIPT not in source and PRELOADED_MARKER in source:
+        scripts = PAGE_DATA_SCRIPTS.get(name, ("js/generated/site-meta.js",))
+        script_tags = "\n    ".join(
+            f'<script src="{script_path}"></script>' for script_path in scripts
+        )
+        if PRELOADED_MARKER in source and script_tags not in source:
             source = source.replace(
                 PRELOADED_MARKER,
-                f"{PRELOADED_SCRIPT}\n    {PRELOADED_MARKER}",
+                f"{script_tags}\n    {PRELOADED_MARKER}",
                 1,
             )
         write_text(output_dir / name, finalize_html(source, output_dir))
@@ -282,12 +340,41 @@ def parse_markdown_metadata(markdown: str) -> tuple[str, dict[str, str]]:
 INLINE_CODE_PATTERN = re.compile(r"`([^`]+)`")
 STRONG_PATTERN = re.compile(r"\*\*([^*]+)\*\*")
 EM_PATTERN = re.compile(r"\*([^*]+)\*")
+MARKDOWN_IMAGE_PATTERN = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
+STANDALONE_IMAGE_PATTERN = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)$")
 MARKDOWN_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 BARE_URL_PATTERN = re.compile(r'(?<!["])(https?://[^\s<]+)')
+HR_PATTERN = re.compile(r"^[-*_]{3,}$")
 
 
 def escape_html(value: object) -> str:
     return html.escape(str(value), quote=True)
+
+
+def resolve_markdown_asset_url(raw_src: str, source_dir: Path | None) -> str:
+    src = raw_src.strip()
+    if (
+        source_dir is not None
+        and src.startswith("/")
+        and not src.startswith("//")
+    ):
+        relative_candidate = src.lstrip("/")
+        if (source_dir / relative_candidate).is_file():
+            return relative_candidate
+    return src
+
+
+def render_markdown_image(
+    match: re.Match[str],
+    source_dir: Path | None = None,
+) -> str:
+    alt = html.unescape(match.group(1)).strip()
+    raw_src = html.unescape(match.group(2)).strip()
+    resolved_src = resolve_markdown_asset_url(raw_src, source_dir)
+    return (
+        f'<img class="markdown-inline-image" src="{escape_html(resolved_src)}" '
+        f'alt="{escape_html(alt)}" loading="lazy" />'
+    )
 
 
 def render_markdown_link(match: re.Match[str]) -> str:
@@ -306,7 +393,7 @@ def render_markdown_link(match: re.Match[str]) -> str:
 BR_PLACEHOLDER = "\x00BR\x00"
 
 
-def render_inline(text: str) -> str:
+def render_inline(text: str, source_dir: Path | None = None) -> str:
     rendered = text.strip()
     rendered = rendered.replace("<br>", BR_PLACEHOLDER).replace("<br/>", BR_PLACEHOLDER).replace("<br />", BR_PLACEHOLDER)
     rendered = escape_html(rendered)
@@ -321,6 +408,10 @@ def render_inline(text: str) -> str:
     )
     rendered = EM_PATTERN.sub(
         lambda match: f"<em>{escape_html(match.group(1))}</em>",
+        rendered,
+    )
+    rendered = MARKDOWN_IMAGE_PATTERN.sub(
+        lambda match: render_markdown_image(match, source_dir),
         rendered,
     )
     rendered = MARKDOWN_LINK_PATTERN.sub(render_markdown_link, rendered)
@@ -362,6 +453,7 @@ def render_table_section(
     rows: list[list[str]],
     tag_name: str,
     alignments: list[str],
+    source_dir: Path | None = None,
 ) -> str:
     logical_column_count = max([len(alignments), *(len(row) for row in rows), 0])
     active_columns: list[dict[str, object] | None] = [None] * logical_column_count
@@ -394,7 +486,7 @@ def render_table_section(
                 "align": f' class="align-{align}"' if align else "",
                 "colspan": 1,
                 "rowspan": 1,
-                "content": render_inline(cell),
+                "content": render_inline(cell, source_dir),
                 "tag_name": tag_name,
             }
             visible_cells.append(cell_state)
@@ -419,7 +511,11 @@ def render_table_section(
     )
 
 
-def render_table(lines: list[str], start_index: int) -> tuple[str, int] | None:
+def render_table(
+    lines: list[str],
+    start_index: int,
+    source_dir: Path | None = None,
+) -> tuple[str, int] | None:
     if start_index + 1 >= len(lines):
         return None
 
@@ -444,11 +540,11 @@ def render_table(lines: list[str], start_index: int) -> tuple[str, int] | None:
         index += 1
 
     header_html = (
-        render_table_section([header_cells], "th", alignments)
+        render_table_section([header_cells], "th", alignments, source_dir)
         if has_visible_header
         else ""
     )
-    body_html = render_table_section(body_rows, "td", alignments)
+    body_html = render_table_section(body_rows, "td", alignments, source_dir)
     html_output = (
         '<div class="markdown-table-wrap"><table class="markdown-table">'
         + (f"<thead>{header_html}</thead>" if has_visible_header else "")
@@ -457,7 +553,10 @@ def render_table(lines: list[str], start_index: int) -> tuple[str, int] | None:
     return html_output, index
 
 
-def markdown_to_html(markdown: str) -> tuple[str, str]:
+def markdown_to_html(
+    markdown: str,
+    source_dir: Path | None = None,
+) -> tuple[str, str]:
     blocks: list[str] = []
     paragraph_lines: list[str] = []
     list_items: list[str] = []
@@ -471,13 +570,17 @@ def markdown_to_html(markdown: str) -> tuple[str, str]:
             return
         content = " ".join(line.strip() for line in paragraph_lines if line.strip())
         if content:
-            blocks.append(f"<p>{render_inline(content)}</p>")
+            blocks.append(f"<p>{render_inline(content, source_dir)}</p>")
         paragraph_lines.clear()
 
     def flush_list() -> None:
         if not list_items:
             return
-        items = "".join(f"<li>{render_inline(item)}</li>" for item in list_items if item.strip())
+        items = "".join(
+            f"<li>{render_inline(item, source_dir)}</li>"
+            for item in list_items
+            if item.strip()
+        )
         if items:
             blocks.append(f"<ul>{items}</ul>")
         list_items.clear()
@@ -492,7 +595,37 @@ def markdown_to_html(markdown: str) -> tuple[str, str]:
             index += 1
             continue
 
-        table = render_table(lines, index)
+        if HR_PATTERN.fullmatch(stripped):
+            flush_paragraph()
+            flush_list()
+            blocks.append("<hr />")
+            index += 1
+            continue
+
+        standalone_image_match = STANDALONE_IMAGE_PATTERN.fullmatch(stripped)
+        if standalone_image_match:
+            flush_paragraph()
+            flush_list()
+            alt_text = standalone_image_match.group(1).strip()
+            resolved_src = resolve_markdown_asset_url(
+                standalone_image_match.group(2).strip(),
+                source_dir,
+            )
+            caption_html = (
+                f"<figcaption>{escape_html(alt_text)}</figcaption>"
+                if alt_text
+                else ""
+            )
+            blocks.append(
+                '<figure class="markdown-figure">'
+                f'<img src="{escape_html(resolved_src)}" alt="{escape_html(alt_text)}" loading="lazy" />'
+                f"{caption_html}"
+                "</figure>"
+            )
+            index += 1
+            continue
+
+        table = render_table(lines, index, source_dir)
         if table:
             flush_paragraph()
             flush_list()
@@ -596,7 +729,7 @@ def build_markdown_page_html(
     markdown = markdown_path.read_text(encoding="utf-8")
     markdown, metadata = parse_markdown_metadata(markdown)
     title = extract_markdown_title(markdown, markdown_path.stem)
-    content, toc = markdown_to_html(markdown)
+    content, toc = markdown_to_html(markdown, source_dir=markdown_path.parent)
     content = content or '<p class="markdown-status">文件为空。</p>'
     metadata_items = []
     if metadata.get("author"):
@@ -622,26 +755,39 @@ def build_markdown_page_html(
 def write_generated_doc_pages(output_dir: Path) -> None:
     generated_outputs: set[Path] = set()
 
-    for markdown_path in DOCS_DIR.rglob("*.md"):
-        relative_markdown = markdown_path.relative_to(ROOT)
-        if relative_markdown.as_posix() == "docs/link.md":
+    for source_path in DOCS_DIR.rglob("*"):
+        if not source_path.is_file():
+            continue
+        relative_path = source_path.relative_to(ROOT)
+
+        if source_path.suffix.lower() == ".md":
+            if relative_path.as_posix() == "docs/link.md":
+                continue
+
+            output_path = output_dir / relative_path.with_suffix(".html")
+            generated_outputs.add(output_path)
+            page = (
+                "about"
+                if relative_path.as_posix() == "docs/about.md"
+                else "doc"
+            )
+            content = build_markdown_page_html(output_dir, source_path, output_path, page)
+            write_text(output_path, finalize_html(content, output_dir))
             continue
 
-        output_path = output_dir / relative_markdown.with_suffix(".html")
-        generated_outputs.add(output_path)
-        page = (
-            "about"
-            if relative_markdown.as_posix() == "docs/about.md"
-            else "doc"
-        )
-        content = build_markdown_page_html(output_dir, markdown_path, output_path, page)
-        write_text(output_path, finalize_html(content, output_dir))
+        # Copy non-Markdown doc assets (images, PDFs, etc.) alongside generated HTML.
+        asset_output_path = output_dir / relative_path
+        generated_outputs.add(asset_output_path)
+        if output_dir == DEV_DIR and same_file(source_path, asset_output_path):
+            continue
+        asset_output_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source_path, asset_output_path)
 
     docs_output_dir = output_dir / "docs"
     if docs_output_dir.exists():
-        for html_path in docs_output_dir.rglob("*.html"):
-            if html_path not in generated_outputs:
-                html_path.unlink(missing_ok=True)
+        for existing_path in docs_output_dir.rglob("*"):
+            if existing_path.is_file() and existing_path not in generated_outputs:
+                existing_path.unlink(missing_ok=True)
 
 
 def build_to(output_dir: Path) -> None:
