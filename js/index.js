@@ -91,6 +91,8 @@ let lightboxIndex = 0;
 let pendingOrganizationFilterValue = "all";
 let pendingIssuerFilterValue = "all";
 let pendingRegionFilterValue = "all";
+let pendingDeepLinkCard = "";
+let deepLinkHandled = false;
 let initialDataLoaded = false;
 
 const cardUtils = window.cardUtils || {};
@@ -245,6 +247,7 @@ function getUrlState() {
     issuer: params.get("issuer") || "all",
     region: parseRegionQueryValue(params.get("region") || "all"),
     status: parseStatusQueryValue(params.get("status") || "all"),
+    card: params.get("card") || "",
   };
 }
 
@@ -261,6 +264,9 @@ function updateUrlState() {
     params.set("region", getRegionQueryValue(regionFilterValue));
   }
   if (status !== "all") params.set("status", status);
+  if (pendingDeepLinkCard && (!initialDataLoaded || (modal && !modal.hidden))) {
+    params.set("card", pendingDeepLinkCard);
+  }
 
   const query = params.toString();
   const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
@@ -273,6 +279,8 @@ function applyUrlState(state = getUrlState()) {
   pendingOrganizationFilterValue = state.organization || "all";
   pendingIssuerFilterValue = state.issuer || "all";
   pendingRegionFilterValue = state.region || "all";
+  pendingDeepLinkCard = String(state.card || "").trim();
+  deepLinkHandled = false;
 
   organizationValue = pendingOrganizationFilterValue;
   statusValue = parseStatusQueryValue(state.status);
@@ -925,6 +933,37 @@ function openModal(card) {
   document.body.classList.add("modal-open");
 }
 
+function findCardByRef(ref) {
+  const raw = String(ref || "").trim();
+  if (!raw) return null;
+
+  const slashIndex = raw.indexOf("/");
+  if (slashIndex > 0) {
+    const bankPart = raw.slice(0, slashIndex).trim().toLowerCase();
+    const namePart = raw.slice(slashIndex + 1).trim();
+    const exactMatch = cards.find(
+      (card) =>
+        (card.bankKey.toLowerCase() === bankPart ||
+          card.bankEnglishName.toLowerCase() === bankPart ||
+          card.bankNativeName.toLowerCase() === bankPart) &&
+        card.name === namePart,
+    );
+    if (exactMatch) return exactMatch;
+    const byNameOnly = cards.find((card) => card.name === namePart);
+    if (byNameOnly) return byNameOnly;
+  }
+
+  return cards.find((card) => card.name === raw) || null;
+}
+
+function tryOpenDeepLinkCard() {
+  if (!pendingDeepLinkCard || deepLinkHandled) return;
+  const matched = findCardByRef(pendingDeepLinkCard);
+  if (!matched) return;
+  deepLinkHandled = true;
+  openModal(matched);
+}
+
 function closeModal() {
   if (!modal) return;
   modal.hidden = true;
@@ -934,6 +973,10 @@ function closeModal() {
     modalPanel.classList.remove("card-modal-panel-overlay");
   }
   closeLightbox();
+  if (pendingDeepLinkCard) {
+    pendingDeepLinkCard = "";
+    updateUrlState();
+  }
 }
 
 function updateLightboxImage() {
@@ -1446,6 +1489,7 @@ async function init() {
       updateIssuerFilterOptions();
       updateRegionFilterOptions();
       render();
+      tryOpenDeepLinkCard();
     },
   });
 
@@ -1453,6 +1497,7 @@ async function init() {
   updateIssuerFilterOptions();
   updateRegionFilterOptions();
   render();
+  tryOpenDeepLinkCard();
 }
 
 bindEvents();

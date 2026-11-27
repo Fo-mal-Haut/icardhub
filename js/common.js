@@ -13,6 +13,7 @@
   const isCredit = page === "credit";
   const isBin = page === "bin";
   const isWithdrawal = page === "withdrawal";
+  const isDeals = page === "deals";
   const isAbout = page === "about";
 
   function withBasePath(path) {
@@ -389,6 +390,16 @@
     return Array.isArray(data?.items) ? data.items : [];
   }
 
+  async function loadDealsItems(options = {}) {
+    const preloaded = getPreloadedSiteData();
+    if (Array.isArray(preloaded?.deals?.items)) {
+      return preloaded.deals.items.slice();
+    }
+
+    const data = await fetchJsonSafe("assets/deals.json", options);
+    return Array.isArray(data?.items) ? data.items : [];
+  }
+
   async function loadFooterLinks(options = {}) {
     const preloaded = getPreloadedSiteData();
     if (Array.isArray(preloaded?.footerLinks?.columns)) {
@@ -423,6 +434,7 @@
     loadCardsFromAssets,
     loadCardsFromAssetsProgressively,
     loadReferralItems,
+    loadDealsItems,
     loadFooterLinks,
     createFilterTag,
   };
@@ -496,6 +508,7 @@
     ["现持信用卡", "credit.html", isCredit],
     ["卡 BIN 一览", "bin.html", isBin],
     ["取款手续费", "withdrawal.html", isWithdrawal],
+    ["羊毛专区", "deals.html", isDeals],
   ]
     .map(([label, href, active]) =>
       renderLink(label, href, `nav-link${active ? " is-active" : ""}`),

@@ -1,0 +1,90 @@
+{
+  "items": [
+    {
+      "id": "hsbc-mc-debit-cashback",
+      "source": "HSBC",
+      "source_type": "bank",
+      "title": "汇丰万事达卡扣账卡消费回赠",
+      "highlight": "合资格签账 0.4% 现金回赠 + 免外币交易费",
+      "threshold": "无门槛",
+      "cap": "无上限",
+      "start_date": "2026-01-01",
+      "end_date": "",
+      "url": "https://www.hsbc.com.hk/zh-cn/debit-cards/products/mastercard-debit-card/",
+      "doc": "",
+      "cards": [
+        "HSBC/HSBC Mastercard Debit 滙豐萬事達卡扣賬卡"
+      ],
+      "note": "支持 12 种主流外币直接扣账，全球汇丰 ATM 免费提款。"
+    },
+    {
+      "id": "za-card-stockback",
+      "source": "ZA Bank",
+      "source_type": "bank",
+      "title": "StockBack / PowerDraw x ZA Card 消费回赠",
+      "highlight": "StockBack 1.5% 无上限回赠；单笔满 HKD 10 享 PowerDraw 最高 200% ZA Coin",
+      "threshold": "无门槛 / 单笔满 HKD 10",
+      "cap": "StockBack 无上限",
+      "start_date": "2026-01-01",
+      "end_date": "",
+      "url": "https://bank.za.group/hk/za-card",
+      "doc": "",
+      "cards": [
+        "ZA Bank/ZA Card"
+      ],
+      "note": "适合港币本地及线上消费；注意外币交易费为 1.95%。"
+    },
+    {
+      "id": "boc-zhuojun-visa-cashback",
+      "source": "Bank of China",
+      "source_type": "bank",
+      "title": "中国银行卓隽留学卡境外消费返现",
+      "highlight": "境外消费笔笔返消费金 1%，免 1.5% 货币兑换手续费",
+      "threshold": "境外合资格消费",
+      "cap": "以中行当期活动细则为准",
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "url": "http://www.boc.cn",
+      "doc": "",
+      "cards": [
+        "Bank of China/卓隽留学威士美元卡"
+      ],
+      "note": "跨境新户另享百元好礼，免年费、0% FTF。"
+    },
+    {
+      "id": "mastercard-world-perks",
+      "source": "Mastercard",
+      "source_type": "organization",
+      "title": "Mastercard 世界卡消费返现与商旅礼遇",
+      "highlight": "环球精选商户消费返现、境外 Wi-Fi 与商旅权益",
+      "threshold": "需在万事达活动页先登记卡片",
+      "cap": "按单商户活动上限",
+      "start_date": "2026-01-01",
+      "end_date": "",
+      "url": "https://specials.priceless.com/",
+      "doc": "docs/organization.html",
+      "cards": [
+        "HSBC/HSBC Mastercard Debit 滙豐萬事達卡扣賬卡"
+      ],
+      "note": "含香港及境外常见商户返现，消费前建议先前往 Priceless Specials 报名。"
+    },
+    {
+      "id": "visa-cross-border-offers",
+      "source": "VISA",
+      "source_type": "organization",
+      "title": "VISA 跨境消费与白金卡礼遇汇总",
+      "highlight": "境外线上/线下精选商户立减及商旅出行权益",
+      "threshold": "按各子活动要求",
+      "cap": "按各子活动上限",
+      "start_date": "2026-01-01",
+      "end_date": "",
+      "url": "https://www.visa.com.cn/",
+      "doc": "docs/organization.html",
+      "cards": [
+        "Bank of China/卓隽留学威士美元卡",
+        "Industrial and Commercial Bank of China/宇宙星座信用卡"
+      ],
+      "note": "可结合站内卡组织权益文档对比各等级礼遇。"
+    }
+  ]
+}
