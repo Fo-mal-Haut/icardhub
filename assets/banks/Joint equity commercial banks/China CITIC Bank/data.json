@@ -1,0 +1,31 @@
+{
+  "bank": {
+    "native_name": "中信银行",
+    "english_name": "China CITIC Bank",
+    "region": "CN",
+    "url": "https://www.citicbank.com",
+    "tag": "stock",
+    "province": "广东",
+    "logo": "logo.svg"
+  },
+  "cards": [
+
+    {
+      "name": "魔兽世界万事达联名借记卡",
+      "type": "Debit",
+      "organization": "Mastercard",
+      "tier": "Platinum",
+      "bin": "528225",
+      "currency": ["CNY"],
+      "desc": "采用光栅变画工艺设计，随视角左右倾斜呈现双卡面动态切换效果。悬停或拖动卡面即可体验光栅变画。",
+      "benefit": "",
+      "ext": "jpeg",
+      "image": "魔兽世界万事达联名借记卡1.jpeg",
+      "alt_image": "魔兽世界万事达联名借记卡2.jpeg",
+      "lenticular": true,
+      "status": "active",
+      "acquired": "2026-10-31",
+      "branch": "中信银行广州琶洲支行"
+    }
+  ]
+}

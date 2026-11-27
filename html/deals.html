@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>羊毛专区</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/deals.css" />
+  </head>
+
+  <body data-page="deals">
+    <div id="siteNav"></div>
+    <header class="site-header">
+      <section class="hero" id="top">
+        <div>
+          <h1>羊毛专区</h1>
+        </div>
+        <div class="stats deals-stats" id="dealsStats" aria-label="活动统计"></div>
+      </section>
+    </header>
+
+    <main class="layout">
+      <section class="search-row" aria-label="搜索">
+        <label class="search-box" for="dealsSearchInput">
+          <span aria-hidden="true">⌕</span>
+          <input
+            id="dealsSearchInput"
+            type="search"
+            placeholder="搜索活动、卡组织、银行、亮点、关联卡片"
+            autocomplete="off"
+          />
+        </label>
+      </section>
+
+      <section class="deals-filter-row" aria-label="筛选">
+        <div
+          class="deals-validity-group"
+          id="dealsValidityGroup"
+          role="group"
+          aria-label="活动有效性筛选"
+        >
+          <button
+            type="button"
+            class="deals-validity-btn is-active"
+            data-validity="valid"
+          >
+            仅看有效
+          </button>
+          <button
+            type="button"
+            class="deals-validity-btn"
+            data-validity="all"
+          >
+            全部活动
+          </button>
+          <button
+            type="button"
+            class="deals-validity-btn"
+            data-validity="expired"
+          >
+            已结束
+          </button>
+        </div>
+
+        <label
+          class="select-wrap issuer-filter deals-source-filter"
+          id="dealsSourceFilterWrap"
+        >
+          <button
+            class="issuer-filter-trigger"
+            id="dealsSourceFilterTrigger"
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            <span id="dealsSourceFilterLabel">来源：全部</span>
+          </button>
+          <div
+            class="issuer-filter-panel deals-source-panel"
+            id="dealsSourceFilterPanel"
+            hidden
+          >
+            <div
+              class="issuer-filter-banks"
+              id="dealsSourceFilterOptions"
+              role="menu"
+              aria-label="来源选项"
+            ></div>
+          </div>
+        </label>
+      </section>
+
+      <div class="active-filters" id="activeFilters"></div>
+
+      <section
+        class="deals-grid"
+        id="dealsGrid"
+        aria-live="polite"
+        aria-label="优惠活动列表"
+      ></section>
+    </main>
+
+    <template id="dealCardTemplate">
+      <article class="deal-card">
+        <div class="deal-card-header">
+          <span class="deal-source-badge"></span>
+          <span class="deal-status-pill"></span>
+        </div>
+
+        <h2 class="deal-title"></h2>
+
+        <div class="deal-highlight"></div>
+
+        <dl class="deal-specs">
+          <div class="deal-spec-item">
+            <dt>参与门槛</dt>
+            <dd data-field="threshold"></dd>
+          </div>
+          <div class="deal-spec-item">
+            <dt>优惠上限</dt>
+            <dd data-field="cap"></dd>
+          </div>
+          <div class="deal-spec-item deal-spec-period">
+            <dt>活动期限</dt>
+            <dd data-field="period"></dd>
+          </div>
+        </dl>
+
+        <p class="deal-note" hidden></p>
+
+        <div class="deal-cards-section" hidden>
+          <p class="deal-cards-label">关联银行卡</p>
+          <div class="deal-card-chips"></div>
+        </div>
+
+        <div class="deal-actions" hidden></div>
+      </article>
+    </template>
+
+    <div id="siteFooter"></div>
+    <script src="js/common.js"></script>
+    <script src="js/currency.js"></script>
+    <script src="js/card-modal.js"></script>
+    <script src="js/deals.js"></script>
+  </body>
+</html>

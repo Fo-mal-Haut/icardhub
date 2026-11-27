@@ -331,9 +331,11 @@
     const bin = String(toArray(cardMeta.bin)[0] || "").trim();
     const name = String(cardMeta.name || "").trim();
     const base = sanitizeFilename(name);
+    const explicitImage = String(cardMeta.image || "").trim();
     const altImageUrl = resolveImageUrl(bankKey, cardMeta.alt_image || "");
-    const image =
-      altImageUrl || resolveImageUrl(bankKey, `${base}.${cardMeta.ext || ""}`);
+    const image = explicitImage
+      ? resolveImageUrl(bankKey, explicitImage)
+      : altImageUrl || resolveImageUrl(bankKey, `${base}.${cardMeta.ext || ""}`);
     const supplementary = isSupplementaryCard(cardMeta);
     const cardName = supplementary ? `${name}（附卡）` : name;
     const issuer = String(

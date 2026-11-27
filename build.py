@@ -29,6 +29,7 @@ HTML_FILES = (
     "referral.html",
     "bin.html",
     "withdrawal.html",
+    "deals.html",
 )
 ROOT_MARKDOWN_PAGES = (("docs/link.md", "link.html", "link"),)
 STATIC_DIRS = ("assets", "css", "js")
@@ -53,6 +54,11 @@ PAGE_DATA_SCRIPTS: dict[str, tuple[str, ...]] = {
     "referral.html": (
         "js/generated/site-meta.js",
         "js/generated/referral-data.js",
+    ),
+    "deals.html": (
+        "js/generated/site-meta.js",
+        "js/generated/cards-data.js",
+        "js/generated/deals-data.js",
     ),
 }
 PRELOADED_MARKER = '<script src="js/common.js"></script>'
@@ -225,6 +231,8 @@ def build_site_data() -> dict[str, object]:
                     continue
 
     referral = read_json(ASSETS_DIR / "referral.json")
+    deals_path = ASSETS_DIR / "deals.json"
+    deals = read_json(deals_path) if deals_path.exists() else {"items": []}
     footer_links = read_json(ASSETS_DIR / "footer-links.json")
     bin_overlays = read_json(ASSETS_DIR / "bin-overlays.json")
     regions = read_json(ASSETS_DIR / "regions.json")
@@ -235,6 +243,7 @@ def build_site_data() -> dict[str, object]:
         "banks": banks,
         "bankToCategory": bank_to_category,
         "referral": referral,
+        "deals": deals,
         "footerLinks": footer_links,
         "binOverlays": bin_overlays,
         "regions": regions,
@@ -276,6 +285,9 @@ def write_site_data(output_dir: Path, data: dict[str, object]) -> None:
         },
         "referral-data.js": {
             "referral": data["referral"],
+        },
+        "deals-data.js": {
+            "deals": data["deals"],
         },
     }
 
