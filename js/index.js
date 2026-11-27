@@ -86,17 +86,14 @@ let regionFilterValue = "all";
 let organizationValue = "all";
 let statusValue = "all";
 let expandedTypeCounts = {};
-let lightboxImages = [];
-let lightboxIndex = 0;
 let pendingOrganizationFilterValue = "all";
 let pendingIssuerFilterValue = "all";
 let pendingRegionFilterValue = "all";
-let pendingDeepLinkCard = "";
-let deepLinkHandled = false;
 let initialDataLoaded = false;
 
 const cardUtils = window.cardUtils || {};
 const currencyUtils = window.currencyUtils || {};
+const cardModal = window.cardModal || {};
 
 const {
   sanitizeFilename,
@@ -119,23 +116,6 @@ const { formatCurrencyList } = currencyUtils;
 const sectionRoot = document.querySelector("#cardSections");
 const statsRoot = document.querySelector("#stats");
 const template = document.querySelector("#cardTemplate");
-const modal = document.querySelector("#cardModal");
-const modalImage = document.querySelector("#modalImage");
-const modalAltImage = document.querySelector("#modalAltImage");
-const modalTitle = document.querySelector("#modalTitle");
-const modalStatus = document.querySelector("#modalStatus");
-const modalVirtual = document.querySelector("#modalVirtual");
-const modalApplyLink = document.querySelector("#modalApplyLink");
-const modalGrid = document.querySelector("#modalGrid");
-const modalDesc = document.querySelector("#modalDesc");
-const modalDescSection = modalDesc?.closest(".modal-desc") || null;
-const modalBenefitSection = document.querySelector("#modalBenefitSection");
-const modalBenefit = document.querySelector("#modalBenefit");
-const modalPanel = document.querySelector(".card-modal-panel");
-const imageLightbox = document.querySelector("#imageLightbox");
-const lightboxImage = document.querySelector("#lightboxImage");
-const lightboxPrev = document.querySelector("[data-lightbox-prev]");
-const lightboxNext = document.querySelector("[data-lightbox-next]");
 const searchInput = document.querySelector("#searchInput");
 const organizationFilterWrap = document.querySelector("#organizationFilterWrap");
 const organizationFilterTrigger = document.querySelector("#organizationFilterTrigger");
@@ -247,7 +227,6 @@ function getUrlState() {
     issuer: params.get("issuer") || "all",
     region: parseRegionQueryValue(params.get("region") || "all"),
     status: parseStatusQueryValue(params.get("status") || "all"),
-    card: params.get("card") || "",
   };
 }
 
@@ -264,9 +243,6 @@ function updateUrlState() {
     params.set("region", getRegionQueryValue(regionFilterValue));
   }
   if (status !== "all") params.set("status", status);
-  if (pendingDeepLinkCard && (!initialDataLoaded || (modal && !modal.hidden))) {
-    params.set("card", pendingDeepLinkCard);
-  }
 
   const query = params.toString();
   const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
@@ -279,8 +255,6 @@ function applyUrlState(state = getUrlState()) {
   pendingOrganizationFilterValue = state.organization || "all";
   pendingIssuerFilterValue = state.issuer || "all";
   pendingRegionFilterValue = state.region || "all";
-  pendingDeepLinkCard = String(state.card || "").trim();
-  deepLinkHandled = false;
 
   organizationValue = pendingOrganizationFilterValue;
   statusValue = parseStatusQueryValue(state.status);
@@ -327,10 +301,10 @@ function mapCardEntry(bankKey, bankInfo, entry) {
 
   const name = String(cardMeta.name || "").trim();
   const baseName = sanitizeFilename(name);
-  const imageUrl = resolveImageUrl(
-    bankKey,
-    `${baseName}.${cardMeta.ext || ""}`,
-  );
+  const explicitImage = String(cardMeta.image || "").trim();
+  const imageUrl = explicitImage
+    ? resolveImageUrl(bankKey, explicitImage)
+    : resolveImageUrl(bankKey, `${baseName}.${cardMeta.ext || ""}`);
   const altImageUrl = resolveImageUrl(
     bankKey,
     String(cardMeta.alt_image || "").trim(),
@@ -366,6 +340,7 @@ function mapCardEntry(bankKey, bankInfo, entry) {
     tier: String(cardMeta.tier || "").trim(),
     status: isKnownStatus(statusKey) ? statusKey : "active",
     virtual: cardMeta.virtual === true,
+    lenticular: cardMeta.lenticular === true,
     acquired: String(cardMeta.acquired || "").trim(),
     branch: String(cardMeta.branch || "").trim(),
     currency,
@@ -373,7 +348,7 @@ function mapCardEntry(bankKey, bankInfo, entry) {
     benefit: String(cardMeta.benefit || ""),
     annualFee: String(cardMeta.annual_fee || "").trim(),
     ftf: String(cardMeta.ftf || "").trim(),
-    url: String(cardMeta.url || "").trim(),
+    url: String(cardMeta.url || cardMeta.link || "").trim(),
     image: imageUrl,
     altImageUrl,
   };
@@ -790,232 +765,10 @@ function formatAcquiredText(value) {
   return value ? `取得时间：${value}` : "";
 }
 
-function formatAcquiredDetail(card) {
-  const lines = [];
-  if (card.branch) lines.push(card.branch);
-  if (card.acquired) lines.push(card.acquired);
-  return lines.join("\n") || "-";
-}
-
-function formatMultilineText(value) {
-  return String(value || "").replace(/\\n/g, "\n");
-}
-
-function formatBenefitText(card) {
-  const lines = [];
-  if (card.annualFee) lines.push(`年费：${card.annualFee}`);
-  if (card.ftf) lines.push(`FTF: ${card.ftf}`);
-
-  const benefitText = formatMultilineText(card.benefit).trim();
-  if (benefitText) lines.push(benefitText);
-
-  return lines.join("\n");
-}
-
-function getSummaryFields(card) {
-  return [
-    { label: "卡 BIN", value: card.bin || "-" },
-    {
-      label: "卡组织 / 等级 / 类型",
-      value: formatOrganizationTier(card) || "-",
-    },
-    {
-      label: "发行方",
-      value: card.issuer || "-",
-      logoUrl: card.bankLogoUrl || "",
-      href: card.bankWebsiteUrl || "",
-      rich: "bank",
-    },
-    { label: "区域", value: card.region || "-" },
-    {
-      label: "结算货币",
-      value: formatCurrencyList(card.currency) || "-",
-    },
-    {
-      label: "取得分行与时间",
-      value: formatAcquiredDetail(card),
-      multiline: true,
-    },
-  ];
-}
-
 function openModal(card) {
-  if (!modal || !modalImage || !modalTitle) return;
-
-  modalImage.src = card.image;
-  modalImage.alt = `${card.name} 卡面`;
-
-  if (modalAltImage) {
-    if (card.altImageUrl) {
-      modalAltImage.src = card.altImageUrl;
-      modalAltImage.alt = `${card.name} 另一张卡面`;
-      modalAltImage.hidden = false;
-    } else {
-      modalAltImage.src = "";
-      modalAltImage.alt = "";
-      modalAltImage.hidden = true;
-    }
+  if (typeof cardModal.open === "function") {
+    cardModal.open(card);
   }
-
-  modalTitle.textContent = card.name;
-
-  if (modalPanel) {
-    const overlayText = getBinOverlayText(card.bin);
-    if (overlayText) {
-      modalPanel.dataset.overlayText = overlayText;
-      modalPanel.classList.add("card-modal-panel-overlay");
-    } else {
-      delete modalPanel.dataset.overlayText;
-      modalPanel.classList.remove("card-modal-panel-overlay");
-    }
-  }
-
-  if (modalStatus) {
-    modalStatus.textContent = getStatusLabel(card.status);
-    modalStatus.className = "card-modal-status badge-pill";
-    const modifier = STATUS_CLASS[card.status];
-    if (modifier) modalStatus.classList.add(modifier);
-  }
-
-  if (modalVirtual) {
-    modalVirtual.hidden = !card.virtual;
-    modalVirtual.textContent = card.virtual ? "虚拟卡" : "";
-  }
-
-  if (modalApplyLink) {
-    modalApplyLink.hidden = !card.url;
-    modalApplyLink.href = card.url || "#";
-  }
-
-  if (modalGrid) {
-    modalGrid.innerHTML = "";
-    getSummaryFields(card).forEach((item) => {
-      const wrapper = document.createElement("div");
-      const dt = document.createElement("dt");
-      const dd = document.createElement("dd");
-      dt.textContent = item.label;
-      if (item.rich === "bank") {
-        const contentRoot = item.href ? document.createElement("a") : dd;
-        if (item.href) {
-          contentRoot.href = item.href;
-          contentRoot.target = "_blank";
-          contentRoot.rel = "noopener noreferrer";
-          contentRoot.className = "modal-bank-link external-link";
-        }
-        appendBankNameContent(contentRoot, item.value, item.logoUrl, true);
-        if (item.href) {
-          dd.append(contentRoot);
-        }
-      } else {
-        dd.textContent = item.value;
-        if (item.multiline) {
-          dd.style.whiteSpace = "pre-line";
-        }
-      }
-      wrapper.append(dt, dd);
-      modalGrid.append(wrapper);
-    });
-  }
-
-  if (modalDesc && modalDescSection) {
-    const descText = formatMultilineText(card.desc).trim();
-    modalDesc.textContent = descText;
-    modalDescSection.hidden = !descText;
-  }
-
-  if (modalBenefit && modalBenefitSection) {
-    const benefitText = formatBenefitText(card).trim();
-    modalBenefit.textContent = benefitText;
-    modalBenefitSection.hidden = !benefitText;
-  }
-
-  modal.hidden = false;
-  document.body.classList.add("modal-open");
-}
-
-function findCardByRef(ref) {
-  const raw = String(ref || "").trim();
-  if (!raw) return null;
-
-  const slashIndex = raw.indexOf("/");
-  if (slashIndex > 0) {
-    const bankPart = raw.slice(0, slashIndex).trim().toLowerCase();
-    const namePart = raw.slice(slashIndex + 1).trim();
-    const exactMatch = cards.find(
-      (card) =>
-        (card.bankKey.toLowerCase() === bankPart ||
-          card.bankEnglishName.toLowerCase() === bankPart ||
-          card.bankNativeName.toLowerCase() === bankPart) &&
-        card.name === namePart,
-    );
-    if (exactMatch) return exactMatch;
-    const byNameOnly = cards.find((card) => card.name === namePart);
-    if (byNameOnly) return byNameOnly;
-  }
-
-  return cards.find((card) => card.name === raw) || null;
-}
-
-function tryOpenDeepLinkCard() {
-  if (!pendingDeepLinkCard || deepLinkHandled) return;
-  const matched = findCardByRef(pendingDeepLinkCard);
-  if (!matched) return;
-  deepLinkHandled = true;
-  openModal(matched);
-}
-
-function closeModal() {
-  if (!modal) return;
-  modal.hidden = true;
-  document.body.classList.remove("modal-open");
-  if (modalPanel) {
-    delete modalPanel.dataset.overlayText;
-    modalPanel.classList.remove("card-modal-panel-overlay");
-  }
-  closeLightbox();
-  if (pendingDeepLinkCard) {
-    pendingDeepLinkCard = "";
-    updateUrlState();
-  }
-}
-
-function updateLightboxImage() {
-  const activeImage = lightboxImages[lightboxIndex];
-  if (!activeImage || !lightboxImage) return;
-
-  lightboxImage.src = activeImage.currentSrc || activeImage.src;
-  lightboxImage.alt = activeImage.alt || "";
-
-  const multiple = lightboxImages.length > 1;
-  if (lightboxPrev) lightboxPrev.hidden = !multiple;
-  if (lightboxNext) lightboxNext.hidden = !multiple;
-}
-
-function openLightbox(target) {
-  if (!target || target.hidden || !target.src || !imageLightbox) return;
-
-  lightboxImages = [modalImage, modalAltImage].filter(
-    (image) => image && !image.hidden && image.src,
-  );
-  lightboxIndex = Math.max(0, lightboxImages.indexOf(target));
-  updateLightboxImage();
-  imageLightbox.hidden = false;
-}
-
-function closeLightbox() {
-  if (!imageLightbox || !lightboxImage) return;
-  imageLightbox.hidden = true;
-  lightboxImage.src = "";
-  lightboxImage.alt = "";
-  lightboxImages = [];
-  lightboxIndex = 0;
-}
-
-function switchLightboxImage(direction) {
-  if (lightboxImages.length < 2) return;
-  lightboxIndex =
-    (lightboxIndex + direction + lightboxImages.length) % lightboxImages.length;
-  updateLightboxImage();
 }
 
 function cardMatchesIssuer(card, issuerValue) {
@@ -1123,8 +876,34 @@ function scrollToTypeSection(typeId) {
 function renderCard(card) {
   const node = template.content.firstElementChild.cloneNode(true);
   const body = node.querySelector(".card-body");
+  const visual = node.querySelector(".card-visual");
   const image = node.querySelector(".card-visual img");
-  if (image) {
+
+  if (card.lenticular && card.image && card.altImageUrl && visual) {
+    visual.classList.add("is-lenticular-static");
+    visual.replaceChildren();
+
+    const badge = document.createElement("span");
+    badge.className = "lenticular-badge";
+    badge.textContent = "光栅双面";
+    visual.append(badge);
+
+    const pair = document.createElement("div");
+    pair.className = "card-visual-pair";
+
+    const imgA = document.createElement("img");
+    imgA.alt = `${card.name} 卡面 A`;
+    imgA.loading = "lazy";
+    queueImageLoad(imgA, card.image);
+
+    const imgB = document.createElement("img");
+    imgB.alt = `${card.name} 卡面 B`;
+    imgB.loading = "lazy";
+    queueImageLoad(imgB, card.altImageUrl);
+
+    pair.append(imgA, imgB);
+    visual.append(pair);
+  } else if (image) {
     image.alt = card.name;
     queueImageLoad(image, card.image);
   }
@@ -1419,57 +1198,6 @@ function bindEvents() {
       closeStatusFilterPanel();
     }
   });
-
-  if (modal) {
-    modal.addEventListener("click", (event) => {
-      const target = event.target;
-      if (target === modalImage || target === modalAltImage) {
-        openLightbox(target);
-        return;
-      }
-      if (target instanceof Element && target.closest("[data-close-modal]")) {
-        closeModal();
-      }
-    });
-  }
-
-  if (imageLightbox) {
-    imageLightbox.addEventListener("click", (event) => {
-      const target = event.target;
-      if (target === lightboxPrev) {
-        switchLightboxImage(-1);
-        return;
-      }
-      if (target === lightboxNext) {
-        switchLightboxImage(1);
-        return;
-      }
-      if (
-        target instanceof Element &&
-        target.closest("[data-close-lightbox]")
-      ) {
-        closeLightbox();
-      }
-    });
-  }
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && imageLightbox && !imageLightbox.hidden) {
-      closeLightbox();
-      return;
-    }
-    if (event.key === "ArrowLeft" && imageLightbox && !imageLightbox.hidden) {
-      switchLightboxImage(-1);
-      return;
-    }
-    if (event.key === "ArrowRight" && imageLightbox && !imageLightbox.hidden) {
-      switchLightboxImage(1);
-      return;
-    }
-    if (event.key === "Escape" && modal && !modal.hidden) {
-      closeModal();
-    }
-  });
 }
 
 async function init() {
@@ -1489,7 +1217,6 @@ async function init() {
       updateIssuerFilterOptions();
       updateRegionFilterOptions();
       render();
-      tryOpenDeepLinkCard();
     },
   });
 
@@ -1497,7 +1224,6 @@ async function init() {
   updateIssuerFilterOptions();
   updateRegionFilterOptions();
   render();
-  tryOpenDeepLinkCard();
 }
 
 bindEvents();

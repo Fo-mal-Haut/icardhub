@@ -678,7 +678,8 @@
             ).trim(),
             image: resolveImageUrl(
               bankKey,
-              String(card.alt_image || "").trim() ||
+              String(card.image || "").trim() ||
+                String(card.alt_image || "").trim() ||
                 `${sanitizeFilename(name)}.${String(card.ext || "").trim()}`,
             ),
             issuer: String(

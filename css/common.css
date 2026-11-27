@@ -851,6 +851,228 @@ body[data-page="home"] #stats {
   transform: scale(1.03);
 }
 
+/* ==========================================================================
+   Lenticular Dual-Face Interactive Card Stage (光栅双卡面效果)
+   ========================================================================== */
+
+/* Static dual-face showcase on home gallery cards */
+.card-visual.is-lenticular-static {
+  padding: 36px 16px 16px;
+}
+
+.card-visual-pair {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  justify-items: center;
+  align-items: center;
+}
+
+.card-visual-pair img {
+  width: 100%;
+  max-width: 184px;
+  max-height: 112px;
+  border-radius: 9px;
+  object-fit: contain;
+  box-shadow: var(--shadow-card-art);
+}
+
+.lenticular-badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 4;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 640;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.lenticular-stage-wrap,
+.lenticular-showcase {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.lenticular-stage {
+  position: relative;
+  width: 100%;
+  max-width: 196px;
+  perspective: 920px;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.card-modal-images.is-lenticular {
+  padding: 18px;
+}
+
+.card-modal-images.is-lenticular .lenticular-stage {
+  max-width: 244px;
+}
+
+.lenticular-stage.is-zoomable {
+  cursor: zoom-in;
+}
+
+.lenticular-card {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: var(--shadow-card-art);
+  will-change: transform;
+}
+
+.lenticular-stage.is-interacting .lenticular-card {
+  transition: transform 60ms linear;
+}
+
+.card:hover .lenticular-card {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.02);
+}
+
+.lenticular-face {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  pointer-events: none;
+}
+
+.lenticular-face-a {
+  position: relative;
+  z-index: 1;
+}
+
+.lenticular-face-b {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  height: 100% !important;
+  object-fit: cover;
+  opacity: var(--mix, 0);
+  will-change: opacity;
+}
+
+/* Fine vertical lenticular micro-ribs overlay */
+.lenticular-ribs {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    rgba(0, 0, 0, 0.07) 1px,
+    rgba(0, 0, 0, 0.07) 2.5px,
+    transparent 2.5px,
+    transparent 4px
+  );
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+
+/* Specular light glide simulating lenticular lens refraction */
+.lenticular-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    108deg,
+    transparent calc(var(--sheen-x, 20%) - 26%),
+    rgba(255, 255, 255, 0.36) var(--sheen-x, 20%),
+    transparent calc(var(--sheen-x, 20%) + 26%)
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0.85;
+}
+
+.lenticular-controls {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+
+.lenticular-slider-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+.lenticular-meta-label,
+.lenticular-angle-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lenticular-angle-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lenticular-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+}
+
+.lenticular-mode-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-container-low);
+}
+
+.lenticular-mode-btn {
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.lenticular-mode-btn:hover {
+  color: var(--text);
+}
+
+.lenticular-mode-btn.is-active {
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+}
+
 .card-body {
   position: relative;
   padding: 22px 24px 50px;
@@ -1795,6 +2017,16 @@ body[data-page="home"] #stats {
   .card-visual {
     min-height: 204px;
     margin: 12px 12px 0;
+  }
+
+  .card-visual-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .card-visual-pair img {
+    max-width: 100%;
+    max-height: 140px;
   }
 
   .card-modal-panel {

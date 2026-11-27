@@ -255,18 +255,22 @@ body[data-page="deals"] .deals-stats {
   max-width: 100%;
   min-height: 34px;
   padding: 4px 12px;
+  border: 0;
   border-radius: var(--radius-pill);
   background: var(--surface-container-low);
   color: var(--text);
   font-size: 12.5px;
   font-weight: 560;
   text-decoration: none;
+  cursor: pointer;
   transition:
     background 160ms ease,
     color 160ms ease,
     transform 160ms ease;
 }
 
+button.deal-card-chip:hover,
+button.deal-card-chip:focus-visible,
 a.deal-card-chip:hover,
 a.deal-card-chip:focus-visible {
   background: var(--accent-container);
@@ -277,6 +281,7 @@ a.deal-card-chip:focus-visible {
 
 .deal-card-chip.is-unmatched {
   color: var(--muted);
+  cursor: default;
 }
 
 .deal-card-chip-logo {

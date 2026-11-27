@@ -1,5 +1,6 @@
 (() => {
   const cardUtils = window.cardUtils || {};
+  const cardModal = window.cardModal || {};
   const {
     compareText,
     createExternalLink,
@@ -9,6 +10,7 @@
     normalizeCardStatus,
     organizationIconUrl,
     resolveImageUrl,
+    sanitizeFilename,
     toArray,
   } = cardUtils;
 
@@ -195,25 +197,24 @@
     }
 
     if (matched) {
-      const refValue = `${matched.bankKey}/${matched.name}`;
       return {
         found: true,
+        card: matched,
         label: matched.name,
         bankLabel: matched.bankNativeName || matched.bankEnglishName || matched.bankKey,
         logoUrl: matched.bankLogoUrl,
         status: matched.status,
-        href: `index.html?card=${encodeURIComponent(refValue)}`,
         searchText: `${matched.bankNativeName} ${matched.bankEnglishName} ${matched.name}`,
       };
     }
 
     return {
       found: false,
+      card: null,
       label: namePart || raw,
       bankLabel: bankPart,
       logoUrl: "",
       status: "",
-      href: "",
       searchText: raw,
     };
   }
@@ -535,12 +536,17 @@
     if (cardsSection && chipsContainer && deal.boundCards.length) {
       deal.boundCards.forEach((bound) => {
         const chip = bound.found
-          ? document.createElement("a")
+          ? document.createElement("button")
           : document.createElement("span");
         chip.className = "deal-card-chip";
         if (bound.found) {
-          chip.href = bound.href;
-          chip.title = `前往卡片收藏查看：${bound.label}`;
+          chip.type = "button";
+          chip.title = `查看卡片详情：${bound.label}`;
+          chip.addEventListener("click", () => {
+            if (typeof cardModal.open === "function") {
+              cardModal.open(bound.card);
+            }
+          });
         } else {
           chip.classList.add("is-unmatched");
         }
@@ -704,13 +710,50 @@
         });
 
       const status = normalizeCardStatus(cardMeta?.status) || "active";
+      const rawType = String(cardMeta?.type || "").trim().toLowerCase();
+      const type = ["debit", "prepaid", "credit", "transit"].includes(rawType)
+        ? rawType
+        : "credit";
+      const explicitImage = String(cardMeta?.image || "").trim();
+      const image = explicitImage
+        ? resolveImageUrl(bankKey, explicitImage)
+        : resolveImageUrl(
+            bankKey,
+            `${sanitizeFilename(name)}.${cardMeta?.ext || ""}`,
+          );
+      const altImageUrl = resolveImageUrl(
+        bankKey,
+        String(cardMeta?.alt_image || "").trim(),
+      );
+
       return {
         bankKey,
         bankNativeName,
         bankEnglishName,
+        bankWebsiteUrl: String(bankInfo?.url || "").trim(),
         bankLogoUrl,
+        issuer: bankNativeName || bankEnglishName || bankKey,
         name,
+        type,
+        bin: String(toArray(cardMeta?.bin)[0] || "").trim(),
+        region: String(bankInfo?.region || bankInfo?.country || "").trim(),
+        organization: String(cardMeta?.organization || "").trim(),
+        tier: String(cardMeta?.tier || "").trim(),
         status,
+        virtual: cardMeta?.virtual === true,
+        acquired: String(cardMeta?.acquired || "").trim(),
+        branch: String(cardMeta?.branch || "").trim(),
+        currency: toArray(cardMeta?.currency)
+          .map((item) => String(item || "").trim())
+          .filter(Boolean),
+        desc: String(cardMeta?.desc || ""),
+        benefit: String(cardMeta?.benefit || ""),
+        annualFee: String(cardMeta?.annual_fee || "").trim(),
+        ftf: String(cardMeta?.ftf || "").trim(),
+        url: String(cardMeta?.url || cardMeta?.link || "").trim(),
+        image,
+        altImageUrl,
+        lenticular: cardMeta?.lenticular === true,
       };
     });
 
