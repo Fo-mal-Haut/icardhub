@@ -1,24 +1,6 @@
-.hero h1 {
-  max-width: 720px;
-  margin-top: 8px;
-  margin-bottom: 0;
-  font-size: clamp(36px, 7vw, 76px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.table-wrap {
-  position: relative;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  box-shadow: var(--shadow);
-}
-
 .credit.bin-table {
   width: 100%;
-  min-width: 920px;
+  min-width: 860px;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -27,105 +9,82 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface-soft) 60%, transparent);
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--divider);
+  background: var(--surface-container-low);
   color: var(--muted);
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   text-align: left;
   white-space: nowrap;
 }
 
 .bin-table thead th:first-child {
-  position: sticky;
   left: 0;
   z-index: 4;
-  background: color-mix(in srgb, var(--surface-soft) 60%, transparent);
-  box-shadow: 8px 0 24px -16px rgba(0, 0, 0, 0.32);
+  background: var(--surface-container-low);
+  box-shadow: 8px 0 20px -14px rgba(0, 0, 0, 0.16);
 }
 
 .bin-table tbody td {
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--divider);
   vertical-align: middle;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  background: var(--surface-card);
   color: var(--text);
-  font-size: 14px;
-  transition: background 200ms ease;
+  font-size: 13.5px;
+  transition: background 150ms ease;
 }
 
 .bin-table tbody td:first-child {
   position: sticky;
   left: 0;
   z-index: 2;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  box-shadow: 8px 0 24px -16px rgba(0, 0, 0, 0.24);
+  background: var(--surface-card);
+  box-shadow: 8px 0 20px -14px rgba(0, 0, 0, 0.12);
 }
 
 .bin-table tbody tr:hover td {
-  background: color-mix(in srgb, var(--surface-soft) 40%, transparent);
-}
-
-.bin-table tbody tr:hover td:first-child {
-  background: color-mix(in srgb, var(--surface-soft) 40%, transparent);
+  background: var(--surface-container-low);
 }
 
 .bin-table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-.bin-table tbody tr {
-  position: relative;
+/* Low-saturation M3 tonal tier indicators */
+.bin-table tbody tr.tier-accent-gold td:first-child {
+  box-shadow:
+    inset 4px 0 0 rgba(196, 158, 84, 0.72),
+    8px 0 20px -14px rgba(0, 0, 0, 0.12);
 }
 
-.bin-table tbody tr.tier-accent-gold::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 10% 14%, rgba(255, 204, 74, 0.20), transparent 34%),
-    radial-gradient(circle at 100% 84%, rgba(210, 138, 16, 0.14), transparent 42%);
-  z-index: 1;
+.bin-table tbody tr.tier-accent-platinum td:first-child {
+  box-shadow:
+    inset 4px 0 0 rgba(136, 150, 168, 0.72),
+    8px 0 20px -14px rgba(0, 0, 0, 0.12);
 }
 
-.bin-table tbody tr.tier-accent-platinum::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 14% 12%, rgba(226, 233, 240, 0.20), transparent 34%),
-    radial-gradient(circle at 100% 80%, rgba(112, 126, 145, 0.18), transparent 42%);
-  z-index: 1;
+.bin-table tbody tr.tier-accent-spectrum td:first-child {
+  box-shadow:
+    inset 4px 0 0 rgba(96, 134, 178, 0.76),
+    8px 0 20px -14px rgba(0, 0, 0, 0.12);
 }
 
-.bin-table tbody tr.tier-accent-spectrum::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 8% 18%, rgba(255, 74, 74, 0.16), transparent 30%),
-    radial-gradient(circle at 100% 16%, rgba(35, 136, 255, 0.18), transparent 34%),
-    radial-gradient(circle at 86% 100%, rgba(26, 224, 151, 0.14), transparent 40%),
-    radial-gradient(circle at 0% 100%, rgba(255, 174, 52, 0.12), transparent 34%);
-  z-index: 1;
+.bin-table tbody tr.tier-accent-diamond td:first-child {
+  box-shadow:
+    inset 4px 0 0 rgba(116, 126, 184, 0.78),
+    8px 0 20px -14px rgba(0, 0, 0, 0.12);
 }
 
-.bin-table tbody tr.tier-accent-diamond::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 10% 12%, rgba(62, 255, 240, 0.16), transparent 32%),
-    radial-gradient(circle at 100% 16%, rgba(94, 138, 255, 0.18), transparent 34%),
-    radial-gradient(circle at 82% 100%, rgba(210, 93, 255, 0.14), transparent 40%),
-    radial-gradient(circle at 0% 100%, rgba(180, 250, 255, 0.12), transparent 34%);
-  z-index: 1;
+.bin-code-cell {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
 }
 
 .bin-code-cell,
@@ -135,28 +94,40 @@
   white-space: nowrap;
 }
 
+.bin-organization-cell .organization-icon {
+  display: inline-block;
+  height: 22px;
+  width: auto;
+  max-width: 32px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
 .bin-code-cell,
 .bin-organization-cell,
 .bin-type-cell {
-  min-width: 64px;
-  width: 64px;
+  min-width: 78px;
 }
 
 .bin-tier-cell {
-  min-width: 84px;
-  width: 84px;
+  min-width: 96px;
   white-space: pre-line;
-  line-height: 1.6;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 560;
 }
 
-.bin-issuer-cell,
-.bin-name-cell {
-  min-width: 180px;
+.bin-type-cell {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
 }
 
 .bin-issuer-cell {
-  min-width: 132px;
-  max-width: 148px;
+  min-width: 152px;
+  max-width: 196px;
   white-space: normal;
   line-height: 1.5;
 }
@@ -170,19 +141,9 @@
 }
 
 .bin-name-cell {
+  min-width: 200px;
   white-space: pre-line;
-  line-height: 1.7;
-}
-
-.organization-icon {
-  display: inline-block;
-  width: 40px;
-  object-fit: contain;
-  vertical-align: middle;
-}
-
-.empty-state {
-  padding: 28px;
-  color: var(--muted);
-  text-align: center;
+  line-height: 1.65;
+  font-family: var(--font-display);
+  font-weight: 580;
 }
