@@ -1,4 +1,5 @@
-﻿const TYPE_DEFINITIONS = [
+﻿(() => {
+const TYPE_DEFINITIONS = [
   { id: "debit", label: "借记卡" },
   { id: "credit", label: "信用卡" },
   { id: "prepaid", label: "预付卡" },
@@ -70,8 +71,6 @@ const BANK_TAG_LABELS = {
   "non-bank": "其他",
 };
 
-const REGION_ORDER = ["CN", "HK", "MO", "TW"];
-
 const REGION_LABELS = {
   CN: "中国大陆",
   HK: "中国香港",
@@ -80,93 +79,10 @@ const REGION_LABELS = {
   CH: "瑞士",
 };
 
-const NON_LOCAL_PROVINCE_LABEL = "非地方";
-
-const PROVINCE_QUERY_VALUES = {
-  北京: "Beijing",
-  天津: "Tianjin",
-  河北: "Hebei",
-  山西: "Shanxi",
-  内蒙古: "Inner-Mongolia",
-  辽宁: "Liaoning",
-  吉林: "Jilin",
-  黑龙江: "Heilongjiang",
-  上海: "Shanghai",
-  江苏: "Jiangsu",
-  浙江: "Zhejiang",
-  安徽: "Anhui",
-  福建: "Fujian",
-  江西: "Jiangxi",
-  山东: "Shandong",
-  河南: "Henan",
-  湖北: "Hubei",
-  湖南: "Hunan",
-  广东: "Guangdong",
-  广西: "Guangxi",
-  海南: "Hainan",
-  重庆: "Chongqing",
-  四川: "Sichuan",
-  贵州: "Guizhou",
-  云南: "Yunnan",
-  西藏: "Tibet",
-  陕西: "Shaanxi",
-  甘肃: "Gansu",
-  青海: "Qinghai",
-  宁夏: "Ningxia",
-  新疆: "Xinjiang",
-  非地方: "Non-Local",
-};
-
-const TIER_ORDER_MAP = {
-  Mastercard: [
-    "World Legend",
-    "World Elite",
-    "World",
-    "Titanium",
-    "Platinum",
-    "Gold",
-    "Standard",
-  ],
-  VISA: ["Infinite", "Signature", "Platinum", "Gold", "Classic"],
-  AMEX: [
-    ["Centurion", "Icon"],
-    "Platinum",
-    "Max",
-    "Gold",
-    "Select",
-    "Green",
-    "Member",
-  ],
-  UnionPay: ["Diamond", "Platinum", "Gold", "Standard"],
-  JCB: ["Ultimate", "Platinum", "Gold", "Standard"],
-  "China T-Union": [],
-};
-
-const GLOBAL_TIER_ORDER = [
-  ["World Legend"],
-  ["World Elite"],
-  ["World"],
-  ["Infinite"],
-  ["Signature"],
-  ["Centurion", "Icon"],
-  ["Diamond"],
-  ["Ultimate"],
-  ["Titanium"],
-  ["Platinum"],
-  ["Max"],
-  ["Gold"],
-  ["Select"],
-  ["Green"],
-  ["Classic"],
-  ["Standard"],
-  ["Member"],
-];
-
 let cards = [];
 let issuerFilterValue = "all";
 let issuerFilterHoverTag = "all";
 let regionFilterValue = "all";
-let regionFilterHoverRegion = "all";
 let organizationValue = "all";
 let statusValue = "all";
 let expandedTypeCounts = {};
@@ -190,7 +106,6 @@ const {
   compareText,
   queueImageLoad,
   activateDeferredImages,
-  createOption,
   appendBankNameContent,
   getTierAccentClass,
   normalizeCardStatus,
@@ -268,34 +183,6 @@ function normalizeRegionValue(value) {
     .toUpperCase();
 }
 
-function normalizeProvinceValue(value) {
-  const text = String(value || "")
-    .trim()
-    .replace(/\s+/g, " ");
-  return text || NON_LOCAL_PROVINCE_LABEL;
-}
-
-function getProvinceQueryValue(value) {
-  const normalized = normalizeProvinceValue(value);
-  return PROVINCE_QUERY_VALUES[normalized] || encodeURIComponent(normalized);
-}
-
-function parseProvinceQueryValue(value) {
-  const text = String(value || "").trim();
-  if (!text) return NON_LOCAL_PROVINCE_LABEL;
-
-  const matched = Object.entries(PROVINCE_QUERY_VALUES).find(
-    ([, queryValue]) => queryValue === text,
-  );
-  if (matched) return matched[0];
-
-  try {
-    return normalizeProvinceValue(decodeURIComponent(text));
-  } catch {
-    return normalizeProvinceValue(text);
-  }
-}
-
 function isKnownStatus(value) {
   return Object.prototype.hasOwnProperty.call(STATUS_LABELS, value);
 }
@@ -315,22 +202,12 @@ function getRegionQueryValue(value) {
   if (value.startsWith("region:")) {
     return normalizeRegionValue(value.slice(7));
   }
-  if (value.startsWith("province:")) {
-    return `CN:${getProvinceQueryValue(value.slice(9))}`;
-  }
   return value;
 }
 
 function parseRegionQueryValue(value) {
   const text = String(value || "").trim();
   if (!text || text === "all") return "all";
-  if (/^[A-Za-z]{2}:.+$/.test(text)) {
-    const [regionCode, provinceValue] = text.split(/:(.+)/, 2);
-    const normalizedRegion = normalizeRegionValue(regionCode);
-    if (normalizedRegion === "CN") {
-      return `province:${parseProvinceQueryValue(provinceValue)}`;
-    }
-  }
   if (/^[A-Za-z]{2}$/.test(text)) {
     return `region:${normalizeRegionValue(text)}`;
   }
@@ -345,31 +222,6 @@ function getOrganizationRank(value) {
   return index === -1 ? ORGANIZATION_ORDER.length : index;
 }
 
-function getTierRank(organization, tier) {
-  const organizationKey = normalizeOrganizationName(organization);
-  const tiers = TIER_ORDER_MAP[organizationKey] || [];
-  const normalizedTier = String(tier || "")
-    .trim()
-    .toLowerCase();
-  const index = tiers.findIndex((item) => {
-    const tierNames = Array.isArray(item) ? item : [item];
-    return tierNames.some(
-      (tierName) => tierName.toLowerCase() === normalizedTier,
-    );
-  });
-  return index === -1 ? tiers.length : index;
-}
-
-function getGlobalTierRank(tier) {
-  const normalizedTier = String(tier || "")
-    .trim()
-    .toLowerCase();
-  const index = GLOBAL_TIER_ORDER.findIndex((tierGroup) =>
-    tierGroup.some((tierName) => tierName.toLowerCase() === normalizedTier),
-  );
-  return index === -1 ? GLOBAL_TIER_ORDER.length : index;
-}
-
 function getBankTagRank(tag) {
   const normalized = normalizeBankTag(tag);
   const index = BANK_TAG_ORDER.indexOf(normalized);
@@ -378,12 +230,6 @@ function getBankTagRank(tag) {
 
 function getBankTagLabel(tag) {
   return BANK_TAG_LABELS[normalizeBankTag(tag)] || BANK_TAG_LABELS["non-bank"];
-}
-
-function getRegionRank(region) {
-  const normalized = normalizeRegionValue(region);
-  const index = REGION_ORDER.indexOf(normalized);
-  return index === -1 ? REGION_ORDER.length : index;
 }
 
 function getRegionLabel(region) {
@@ -439,13 +285,6 @@ function applyUrlState(state = getUrlState()) {
   }
 
   regionFilterValue = pendingRegionFilterValue;
-  if (regionFilterValue.startsWith("region:")) {
-    regionFilterHoverRegion = normalizeRegionValue(regionFilterValue.slice(7));
-  } else if (regionFilterValue.startsWith("province:")) {
-    regionFilterHoverRegion = "CN";
-  } else {
-    regionFilterHoverRegion = "all";
-  }
 }
 
 function initializeStaticFilters() {
@@ -509,7 +348,7 @@ function mapCardEntry(bankKey, bankInfo, entry) {
       String(bankInfo.english_name || "").trim() ||
       bankKey,
     region: String(bankInfo.region || bankInfo.country || "").trim(),
-    province: normalizeProvinceValue(bankInfo.province),
+    province: String(bankInfo.province || "").trim(),
     organization: normalizeOrganizationName(
       rawOrganization || cardMeta.organization,
     ),
@@ -769,75 +608,12 @@ function closeIssuerFilterPanel() {
   issuerFilterTrigger.setAttribute("aria-expanded", "false");
 }
 
-function getRegionOptions() {
-  const map = new Map();
-
-  cards.forEach((card) => {
-    const value = normalizeRegionValue(card.region);
-    if (!value) return;
-    const current = map.get(value) || {
-      value,
-      label: getRegionLabel(value),
-      count: 0,
-    };
-    current.count += 1;
-    map.set(value, current);
-  });
-
-  return Array.from(map.values()).sort((a, b) => {
-    const rankDiff = getRegionRank(a.value) - getRegionRank(b.value);
-    if (rankDiff !== 0) return rankDiff;
-    return compareText(a.label, b.label);
-  });
-}
-
-function getProvinceOptions() {
-  const map = new Map();
-
-  cards.forEach((card) => {
-    if (normalizeRegionValue(card.region) !== "CN") return;
-    const value = normalizeProvinceValue(card.province);
-    const current = map.get(value) || {
-      value,
-      label: value,
-      count: 0,
-    };
-    current.count += 1;
-    map.set(value, current);
-  });
-
-  return Array.from(map.values()).sort((a, b) => {
-    if (a.value === NON_LOCAL_PROVINCE_LABEL) return -1;
-    if (b.value === NON_LOCAL_PROVINCE_LABEL) return 1;
-    return compareText(a.label, b.label);
-  });
-}
-
 function getRegionDisplayText(value) {
   if (value === "all") return "区域";
   if (value.startsWith("region:")) {
     return getRegionLabel(value.slice(7));
   }
-  if (value.startsWith("province:")) {
-    return `中国大陆 / ${value.slice(9)}`;
-  }
   return "";
-}
-
-function updateRegionGroupState() {
-  if (!regionFilterGroups) return;
-
-  regionFilterGroups
-    .querySelectorAll(".issuer-filter-item")
-    .forEach((button) => {
-      const region = button.dataset.region || "";
-      const active =
-        (region === "all" && regionFilterValue === "all") ||
-        regionFilterHoverRegion === region ||
-        regionFilterValue === `region:${region}` ||
-        (region === "CN" && regionFilterValue.startsWith("province:"));
-      button.classList.toggle("is-active", active);
-    });
 }
 
 function renderRegionFilterBanks() {
@@ -993,52 +769,6 @@ function closeOrganizationFilterPanel() {
   organizationFilterTrigger.setAttribute("aria-expanded", "false");
 }
 
-function compareCards(a, b) {
-  const organizationDiff =
-    getOrganizationRank(a.organization) - getOrganizationRank(b.organization);
-  if (organizationDiff !== 0) return organizationDiff;
-
-  const tierDiff =
-    getTierRank(a.organization, a.tier) - getTierRank(b.organization, b.tier);
-  if (tierDiff !== 0) return tierDiff;
-
-  const issuerDiff = compareText(a.issuer, b.issuer);
-  if (issuerDiff !== 0) return issuerDiff;
-
-  return compareText(a.name, b.name);
-}
-
-function compareAcquiredDesc(a, b) {
-  const acquiredA = String(a.acquired || "").trim();
-  const acquiredB = String(b.acquired || "").trim();
-
-  if (acquiredA && acquiredB) {
-    const acquiredDiff = compareText(acquiredB, acquiredA);
-    if (acquiredDiff !== 0) return acquiredDiff;
-  } else if (acquiredA) {
-    return -1;
-  } else if (acquiredB) {
-    return 1;
-  }
-
-  return compareCards(a, b);
-}
-
-function compareTier(a, b) {
-  const tierDiff =
-    getGlobalTierRank(a.tier) - getGlobalTierRank(b.tier);
-  if (tierDiff !== 0) return tierDiff;
-
-  const organizationDiff =
-    getOrganizationRank(a.organization) - getOrganizationRank(b.organization);
-  if (organizationDiff !== 0) return organizationDiff;
-
-  const issuerDiff = compareText(a.issuer, b.issuer);
-  if (issuerDiff !== 0) return issuerDiff;
-
-  return compareText(a.name, b.name);
-}
-
 function formatOrganizationTier(card) {
   const parts = [];
   if (card.organization) parts.push(card.organization);
@@ -1046,15 +776,6 @@ function formatOrganizationTier(card) {
   const typeLabel = TYPE_DISPLAY[card.type] || "";
   if (typeLabel) parts.push(typeLabel);
   return parts.join(" ");
-}
-
-function formatRegionText(card) {
-  const region = normalizeRegionValue(card.region);
-  if (!region) return "";
-  if (region === "CN") {
-    return `${getRegionLabel(region)} / ${normalizeProvinceValue(card.province)}`;
-  }
-  return getRegionLabel(region);
 }
 
 function formatAcquiredText(value) {
@@ -1276,14 +997,6 @@ function cardMatchesRegion(card, value) {
   if (value.startsWith("region:")) {
     return (
       normalizeRegionValue(card.region) === normalizeRegionValue(value.slice(7))
-    );
-  }
-
-  if (value.startsWith("province:")) {
-    return (
-      normalizeRegionValue(card.region) === "CN" &&
-      normalizeProvinceValue(card.province) ===
-        normalizeProvinceValue(value.slice(9))
     );
   }
 
@@ -1750,3 +1463,4 @@ window.addEventListener("popstate", () => {
   render();
 });
 init();
+})();

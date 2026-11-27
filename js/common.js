@@ -1,6 +1,6 @@
 ﻿(() => {
   const themeKey = "bankcard-theme";
-  const GITHUB_REPOSITORY_URL = "https://github.com/Fo-mal-Haut/Cards-viewer.git";
+  const GITHUB_REPOSITORY_URL = "https://github.com/Fo-mal-Haut/Cards-viewer";
   const EXTERNAL_URL_PATTERN = /^(https?:)?\/\//i;
   const GITHUB_ICON_MARKUP = `
     <svg class="icon-link-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -574,7 +574,7 @@
       <footer class="site-footer">
         <div class="footer-columns" id="footerColumns"></div>
         ${renderGithubLink("footer-repository-link")}
-        <div class="copyright">© 2026 GTB. All rights reserved.</div>
+        <div class="copyright">© 2026 Fomalhaut. All rights reserved.</div>
       </footer>
     `;
   }
