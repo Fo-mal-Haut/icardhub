@@ -1,6 +1,23 @@
 {
   "items": [
     {
+      "id": "hsbc-hk-mastercard-cn-transit-25",
+      "source": "HSBC",
+      "source_type": "bank",
+      "title": "香港汇丰 × Mastercard 内地指定城市交通返现（上限 ¥25）",
+      "highlight": "北京/广州/深圳地铁、成都地铁及公交、上海地铁及磁浮列车感应过闸享车费返还，每张卡活动期累计上限 ¥25",
+      "threshold": "须先登录活动页进入「中国内地优惠」找到「中国内地指定城市交通」并点击登记（确认显示「已登记」）",
+      "cap": "活动期内每张合资格汇丰 Mastercard 累计上限 ¥25（先扣费，数日后返还）",
+      "start_date": "",
+      "end_date": "2026-12-31",
+      "url": "https://hkg.mastercardservices.com/home?language=zh_HK",
+      "doc": "docs/deals/hsbc-hk-mastercard-cn-transit-25.html",
+      "cards": [
+        "HSBC/HSBC Mastercard Debit 滙豐萬事達卡扣賬卡"
+      ],
+      "note": "支持实体卡和 Apple Pay 感应过闸，并非当场减免；仅注册账户不够，务必对活动条目单独点击登记，具体以官方页面为准。"
+    },
+    {
       "id": "boc-mastercard-debit-jp",
       "source": "Bank of China",
       "source_type": "bank",
