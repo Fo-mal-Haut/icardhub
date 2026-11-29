@@ -390,7 +390,7 @@ def render_markdown_image(
 
 
 def render_markdown_link(match: re.Match[str]) -> str:
-    href = match.group(2)
+    href = html.unescape(match.group(2)).strip()
     class_attr = (
         ' class="external-link"'
         if re.match(r"^(https?:)?//", href, re.IGNORECASE)

@@ -1,6 +1,41 @@
 {
   "items": [
     {
+      "id": "icbc-gz-transit-10pct",
+      "source": "Industrial and Commercial Bank of China",
+      "source_type": "bank",
+      "title": "广州工行信用卡公交地铁手机 Pay 1 折优惠",
+      "highlight": "广州地铁、广州公交手机闪付满 1 元享 1 折，单次最高立减 5 元",
+      "threshold": "订单满 1 元，限广州地区 62 开头工行银联信用卡绑定手机 Pay 线下乘车",
+      "cap": "单次上限 5 元，单日限 2 次 / 单周限 14 次（名额有限，先到先得）",
+      "start_date": "2026-11-18",
+      "end_date": "2026-12-30",
+      "url": "",
+      "doc": "docs/deals/icbc-gz-transit-10pct.html",
+      "cards": [
+        "Industrial and Commercial Bank of China/宇宙星座信用卡(银联)"
+      ],
+      "note": "须使用手机自带钱包的银联手机闪付；公交逐笔实时扣款占当日次数，地铁按自然日合并次日扣款仅占次日 1 次。"
+    },
+    {
+      "id": "unionpay-overseas-mobile-pay-50",
+      "source": "UnionPay",
+      "source_type": "organization",
+      "title": "银联境外手机 Pay 首笔五折立减（至高 50 元）",
+      "highlight": "境外（含港澳台）线下手机闪付首笔享五折立减，至高 50 元人民币（可叠加笔笔立减 2% / 汇率补贴）",
+      "threshold": "需先在云闪付「优计划」报名，经银联网络手机 Pay 线下消费",
+      "cap": "单人限 1 次，最高立减 50 元（总奖池 107 万元，先到先得）",
+      "start_date": "2026-11-25",
+      "end_date": "2027-03-31",
+      "url": "",
+      "doc": "docs/deals/unionpay-overseas-mobile-pay-50.html",
+      "cards": [
+        "China Merchants Bank/招商银行招财卡",
+        "Industrial and Commercial Bank of China/如意凤凰借记卡"
+      ],
+      "note": "仅限招行/工行/农行大陆银联借记卡，或建行/交行/平安/浦发/兴业大陆银联信用卡（含双标）；不可实体刷卡或扫码。"
+    },
+    {
       "id": "hsbc-mc-debit-cashback",
       "source": "HSBC",
       "source_type": "bank",
