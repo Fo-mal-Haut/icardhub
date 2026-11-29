@@ -75,11 +75,24 @@ Field conventions:
 
 ## Step 4: Create Long-Form Guide (`docs/deals/<id>.md`) When Appropriate
 
-Create `docs/deals/<id>.md` whenever the activity includes detailed rules, a multi-bank eligibility table, enrollment steps, or field-test tips.
+Choose between two templates depending on whether the offer is a **single campaign** or a **multi-offer destination/portal collection**:
 
+### Type A: Single Campaign (`resources/deal-doc-template.md`)
+Create `docs/deals/<id>.md` whenever a single promotion includes detailed rules, a multi-bank eligibility table, enrollment steps, or field-test tips.
 - Follow [resources/deal-doc-template.md](./resources/deal-doc-template.md) closely.
+
+### Type B: Multi-Offer Collection / Portal (`resources/deal-collection-template.md`)
+Use this pattern when the user shares an issuer/network offer hub containing many merchant sub-offers (e.g., `中国银行万事达 · 日本专区` from an H5 offer list):
+- **Granularity**: Create one card per `专区 × 目的地` in `assets/deals.json` (e.g., `id: "boc-mastercard-debit-jp"`, `title: "中国银行万事达借记卡 · 日本专区"`).
+- **Main card fields**: Set `end_date: ""` (displayed as `长期有效` persistent hub), set `url` to the portal list URL (verbatim), set `doc: "docs/deals/<id>.html"`, and bind `cards[]` strictly to matching local cards (leave `[]` if the user does not currently hold a matching card).
+- **Detail page format**: Follow [resources/deal-collection-template.md](./resources/deal-collection-template.md):
+  - Group offers by spending scenario headings (e.g., `## 购物免税`, `## 餐饮美食`, `## 出行与住宿`, `## 其他礼遇`) so the sidebar TOC provides instant navigation. Only include sections that have offers.
+  - Use the fixed **4-column compact table**: `商家 / 活动` | `核心优惠` | `有效期` | `活动链接`.
+  - Keep every offer link complete and verbatim (never strip query parameters).
+
+### Common Doc Rules
 - Set `"doc": "docs/deals/<id>.html"` in `assets/deals.json`.
-- **Always preserve full source URLs verbatim** (never strip query parameters such as Xiaohongshu's `xsec_token`, `source`, `xhsshare`, etc., because those links fail to open when truncated).
+- **Always preserve full source URLs verbatim** (never strip query parameters such as Xiaohongshu's `xsec_token`, `source`, `xhsshare`, or H5 offer portal params, because truncated links often fail to open).
 - **`build.py` Markdown renderer constraints**:
   - Do **NOT** use `>` blockquotes (unsupported; rendered literally). Use `**提示**：...` paragraphs instead.
   - Supported syntax: YAML front matter (`author`, `date`), `#`–`######` headings (first `#` becomes page title), `- ` / `* ` lists, `| ... |` tables (with `<` colspan / `^` rowspan), `**bold**`, `*em*`, `` `inline code` ``, `[text](url)`, `![alt](src)`, `----`, and `\[ ... \]` block math.
