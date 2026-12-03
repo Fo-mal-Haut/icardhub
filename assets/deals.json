@@ -1,6 +1,36 @@
 {
   "items": [
     {
+      "id": "boc-bilibili-pay-lucky-draw",
+      "source": "Bank of China",
+      "source_type": "bank",
+      "title": "中行 B站 2233 联名卡「前方高能，支付有礼」达标抽奖",
+      "highlight": "快捷支付单笔满 223.3 元即获 1 次抽奖机会（次数不限），次月抽故宫千里江山文具套装或 B站大会员月卡",
+      "threshold": "须按月在中行 App B站专区报名；微信/支付宝/京东/美团/抖音/拼多多/携程/唯品会快捷支付单笔 ≥ 223.3 元（含消费、转账、充值、发红包）",
+      "cap": "每人每月最多中奖 1 次（非 100% 中奖）；12 月投放一等奖文具套装 2,000 份、二等奖 B站大会员月卡 4,000 份，按月清空",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "url": "",
+      "doc": "docs/deals/boc-bilibili-pay-lucky-draw.html",
+      "cards": [],
+      "note": "仅限中国银行哔哩哔哩 2233 联名借记卡（万事达）；12 月达标须于 2027-01-20 10:00 至 2027-01-31 在中行手机银行抽奖领奖。"
+    },
+    {
+      "id": "boc-bilibili-open-card-gift",
+      "source": "Bank of China",
+      "source_type": "bank",
+      "title": "中行 B站 2233 联名卡「一键三连，开卡有礼」",
+      "highlight": "12 月新开卡并完成单笔满 100 元快捷支付，次月任选领取 B站大会员月卡或千里江山限量周边卡套",
+      "threshold": "2026 年 12 月新开中行哔哩哔哩 2233 联名借记卡 + 实名注册中行手机银行 + 指定 8 平台快捷支付单笔 ≥ 100 元",
+      "cap": "每人限享 1 次，奖品二选一：B站大会员月卡 15 万份 / 千里江山周边卡套 5 千份，先到先得领完即止",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "url": "",
+      "doc": "docs/deals/boc-bilibili-open-card-gift.html",
+      "cards": [],
+      "note": "仅限 12 月新开卡客户（含消费、转账、充值、发红包，不含退款）；12 月达标须于 2027-01-15 10:00 至 2027-01-31 领奖，9–11 月往期达标需于 2026-12-31 前领取。"
+    },
+    {
       "id": "hsbc-hk-mastercard-cn-transit-25",
       "source": "HSBC",
       "source_type": "bank",
