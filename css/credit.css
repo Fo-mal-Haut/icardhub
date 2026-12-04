@@ -221,6 +221,43 @@
   line-height: 1.65;
 }
 
+.credit-benefit-text + .credit-deal-chips {
+  margin-top: 8px;
+}
+
+.credit-deal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  white-space: normal;
+}
+
+.credit-deal-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.credit-deal-chip:hover,
+.credit-deal-chip:focus-visible {
+  background: var(--accent);
+  color: var(--surface);
+  transform: translateY(-1px);
+  outline: none;
+}
+
 @media (max-width: 820px) {
   .hero .stats {
     width: 100%;

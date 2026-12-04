@@ -4,6 +4,7 @@
   const {
     appendBankNameContent,
     getBinOverlayText,
+    getLinkedDealsForCard,
     normalizeCardStatus,
     resolveImageUrl,
     sanitizeFilename,
@@ -770,7 +771,82 @@
     if (modalBenefit && modalBenefitSection) {
       const benefitText = formatBenefitText(card).trim();
       modalBenefit.textContent = benefitText;
-      modalBenefitSection.hidden = !benefitText;
+      modalBenefit.hidden = !benefitText;
+
+      const existingLinkedDeals = modalBenefitSection.querySelector(
+        ".modal-linked-deals",
+      );
+      if (existingLinkedDeals) existingLinkedDeals.remove();
+
+      const linkedDeals =
+        typeof getLinkedDealsForCard === "function"
+          ? getLinkedDealsForCard(card)
+          : [];
+
+      if (linkedDeals.length) {
+        const block = document.createElement("div");
+        block.className = "modal-linked-deals";
+        if (benefitText) block.classList.add("has-divider");
+
+        const label = document.createElement("p");
+        label.className = "modal-linked-deals-label";
+        label.textContent = `关联羊毛活动 (${linkedDeals.length})`;
+        block.append(label);
+
+        const list = document.createElement("div");
+        list.className = "modal-linked-deals-list";
+
+        linkedDeals.forEach((deal) => {
+          const link = document.createElement("a");
+          link.className = "modal-deal-link";
+          link.href = deal.href || "deals.html";
+          if (deal.isExternal) {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          }
+
+          const main = document.createElement("span");
+          main.className = "modal-deal-link-main";
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = deal.isExternal
+            ? "modal-deal-link-title external-link"
+            : "modal-deal-link-title";
+          titleSpan.textContent = deal.title;
+          main.append(titleSpan);
+
+          if (deal.highlight) {
+            const highlightSpan = document.createElement("span");
+            highlightSpan.className = "modal-deal-link-highlight";
+            highlightSpan.textContent = deal.highlight;
+            main.append(highlightSpan);
+          }
+
+          const meta = document.createElement("span");
+          meta.className = "modal-deal-link-meta";
+
+          const statusBadge = document.createElement("span");
+          statusBadge.className = `modal-deal-status is-${deal.validity.state}`;
+          statusBadge.textContent = deal.validity.label;
+          meta.append(statusBadge);
+
+          if (!deal.isExternal) {
+            const arrow = document.createElement("span");
+            arrow.className = "modal-deal-arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "→";
+            meta.append(arrow);
+          }
+
+          link.append(main, meta);
+          list.append(link);
+        });
+
+        block.append(list);
+        modalBenefitSection.append(block);
+      }
+
+      modalBenefitSection.hidden = !benefitText && !linkedDeals.length;
     }
 
     modal.hidden = false;

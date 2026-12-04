@@ -37,10 +37,12 @@ PAGE_DATA_SCRIPTS: dict[str, tuple[str, ...]] = {
     "index.html": (
         "js/generated/site-meta.js",
         "js/generated/cards-data.js",
+        "js/generated/deals-data.js",
     ),
     "credit.html": (
         "js/generated/site-meta.js",
         "js/generated/cards-data.js",
+        "js/generated/deals-data.js",
     ),
     "bin.html": (
         "js/generated/site-meta.js",

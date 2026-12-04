@@ -397,7 +397,169 @@
     }
 
     const data = await fetchJsonSafe("assets/deals.json", options);
-    return Array.isArray(data?.items) ? data.items : [];
+    const items = Array.isArray(data?.items) ? data.items : [];
+    if (items.length) {
+      window.__CARDS_VIEWER_DATA__ = Object.assign(
+        window.__CARDS_VIEWER_DATA__ || {},
+        { deals: { items } },
+      );
+    }
+    return items.slice();
+  }
+
+  function getDealValidity(endDateStr, expiringSoonDays = 14) {
+    const text = String(endDateStr || "").trim();
+    const match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!match) {
+      return {
+        state: "ongoing",
+        label: "长期有效",
+        isExpired: false,
+        isExpiringSoon: false,
+        sortGroup: 2,
+        daysLeft: Number.POSITIVE_INFINITY,
+      };
+    }
+
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    const endDate = new Date(year, month, day);
+    if (
+      endDate.getFullYear() !== year ||
+      endDate.getMonth() !== month ||
+      endDate.getDate() !== day
+    ) {
+      return {
+        state: "ongoing",
+        label: "长期有效",
+        isExpired: false,
+        isExpiringSoon: false,
+        sortGroup: 2,
+        daysLeft: Number.POSITIVE_INFINITY,
+      };
+    }
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.round(
+      (endDate.getTime() - today.getTime()) / (24 * 60 * 60 * 1000),
+    );
+
+    if (diffDays < 0) {
+      return {
+        state: "expired",
+        label: "已结束",
+        isExpired: true,
+        isExpiringSoon: false,
+        sortGroup: 3,
+        daysLeft: diffDays,
+      };
+    }
+
+    if (diffDays <= expiringSoonDays) {
+      return {
+        state: "expiring",
+        label: diffDays === 0 ? "今日截止" : `剩 ${diffDays} 天`,
+        isExpired: false,
+        isExpiringSoon: true,
+        sortGroup: 0,
+        daysLeft: diffDays,
+      };
+    }
+
+    return {
+      state: "active",
+      label: "进行中",
+      isExpired: false,
+      isExpiringSoon: false,
+      sortGroup: 1,
+      daysLeft: diffDays,
+    };
+  }
+
+  function dealRefMatchesCard(ref, card) {
+    const raw = String(ref || "").trim();
+    if (!raw || !card) return false;
+
+    const cardNames = new Set(
+      [card.baseName, card.name]
+        .map((value) => String(value || "").trim())
+        .filter(Boolean),
+    );
+    if (!cardNames.size) return false;
+
+    const slashIndex = raw.indexOf("/");
+    if (slashIndex > 0) {
+      const bankPart = raw.slice(0, slashIndex).trim().toLowerCase();
+      const namePart = raw.slice(slashIndex + 1).trim();
+      if (!cardNames.has(namePart)) return false;
+
+      const bankAliases = [
+        card.bankKey,
+        card.bankEnglishName,
+        card.bankNativeName,
+        card.issuer,
+      ]
+        .map((value) => String(value || "").trim().toLowerCase())
+        .filter(Boolean);
+      return bankAliases.includes(bankPart);
+    }
+
+    return cardNames.has(raw);
+  }
+
+  function getLinkedDealsForCard(card, options = {}) {
+    const preloaded = getPreloadedSiteData();
+    const items = Array.isArray(preloaded?.deals?.items)
+      ? preloaded.deals.items
+      : [];
+    if (!items.length || !card) return [];
+
+    const includeExpired = Boolean(options.includeExpired);
+    const matched = [];
+
+    for (const deal of items) {
+      const refs = toArray(deal?.cards);
+      if (!refs.some((ref) => dealRefMatchesCard(ref, card))) continue;
+
+      const validity = getDealValidity(deal?.end_date);
+      if (!includeExpired && validity.isExpired) continue;
+
+      const title = String(deal?.title || "").trim();
+      const doc = String(deal?.doc || "").trim();
+      const url = String(deal?.url || "").trim();
+      let href = "";
+      let isExternal = false;
+
+      if (doc) {
+        href = withBasePath(doc);
+      } else if (url) {
+        href = url;
+        isExternal = isExternalUrl(url);
+      } else if (title) {
+        href = withBasePath(`deals.html?search=${encodeURIComponent(title)}`);
+      }
+
+      matched.push({
+        id: String(deal?.id || title).trim(),
+        title,
+        highlight: String(deal?.highlight || "").trim(),
+        href,
+        isExternal,
+        hasDoc: Boolean(doc),
+        validity,
+      });
+    }
+
+    return matched.sort((a, b) => {
+      const groupDiff = a.validity.sortGroup - b.validity.sortGroup;
+      if (groupDiff !== 0) return groupDiff;
+      if (a.validity.daysLeft !== b.validity.daysLeft) {
+        return a.validity.daysLeft - b.validity.daysLeft;
+      }
+      return compareText(a.title, b.title);
+    });
   }
 
   async function loadFooterLinks(options = {}) {
@@ -435,6 +597,8 @@
     loadCardsFromAssetsProgressively,
     loadReferralItems,
     loadDealsItems,
+    getDealValidity,
+    getLinkedDealsForCard,
     loadFooterLinks,
     createFilterTag,
   };
@@ -773,4 +937,7 @@
 
   setupCookieNotice();
   loadFooterLinks().then(renderFooterLinks);
+  if (isHome || isCredit) {
+    loadDealsItems();
+  }
 })();

@@ -1591,6 +1591,127 @@ body[data-page="home"] #stats {
   white-space: pre-line;
 }
 
+.modal-desc p[hidden] {
+  display: none;
+}
+
+/* Bidirectional Linked Deals inside Card Modal */
+.modal-linked-deals {
+  display: grid;
+  gap: 10px;
+}
+
+.modal-linked-deals.has-divider {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+
+.modal-linked-deals-label {
+  margin: 0 !important;
+  color: var(--muted) !important;
+  font-family: var(--font-mono);
+  font-size: 11.5px !important;
+  font-weight: 600;
+  line-height: 1.4 !important;
+}
+
+.modal-linked-deals-list {
+  display: grid;
+  gap: 8px;
+}
+
+.modal-deal-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-bento-sm);
+  background: var(--surface-card);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    background 160ms ease,
+    transform 160ms ease,
+    color 160ms ease;
+}
+
+.modal-deal-link:hover,
+.modal-deal-link:focus-visible {
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.modal-deal-link-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.modal-deal-link-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 640;
+  line-height: 1.35;
+}
+
+.modal-deal-link-highlight {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.modal-deal-link:hover .modal-deal-link-highlight,
+.modal-deal-link:focus-visible .modal-deal-link-highlight {
+  color: var(--on-accent-container);
+  opacity: 0.85;
+}
+
+.modal-deal-link-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.modal-deal-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.modal-deal-status.is-ongoing,
+.modal-deal-status.is-active {
+  background: var(--positive-container);
+  color: var(--positive);
+}
+
+.modal-deal-status.is-expiring {
+  background: var(--warning-container);
+  color: var(--warning);
+}
+
+.modal-deal-arrow {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.modal-deal-link:hover .modal-deal-arrow,
+.modal-deal-link:focus-visible .modal-deal-arrow {
+  color: var(--on-accent-container);
+}
+
 .image-lightbox {
   position: fixed;
   inset: 0;

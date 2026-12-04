@@ -17,6 +17,8 @@
     queueImageLoad,
     activateDeferredImages,
     appendBankNameContent,
+    getLinkedDealsForCard,
+    loadDealsItems,
     normalizeCardStatus,
   } = cardUtils;
 
@@ -307,9 +309,46 @@
     } else {
       autoRepayCell.innerHTML = '<span class="card-auto-repay-no">-</span>';
     }
-    row.querySelector(".card-benefit-cell").textContent = formatCell(
-      card.benefit,
-    );
+    const benefitCell = row.querySelector(".card-benefit-cell");
+    if (benefitCell) {
+      benefitCell.replaceChildren();
+      const benefitText = String(card.benefit || "").trim();
+      const linkedDeals =
+        typeof getLinkedDealsForCard === "function"
+          ? getLinkedDealsForCard(card)
+          : [];
+
+      if (benefitText) {
+        const textDiv = document.createElement("div");
+        textDiv.className = "credit-benefit-text";
+        textDiv.textContent = benefitText;
+        benefitCell.append(textDiv);
+      }
+
+      if (linkedDeals.length) {
+        const chips = document.createElement("div");
+        chips.className = "credit-deal-chips";
+        linkedDeals.forEach((deal) => {
+          const link = document.createElement("a");
+          link.className = deal.isExternal
+            ? "credit-deal-chip external-link"
+            : "credit-deal-chip";
+          link.href = deal.href || "deals.html";
+          link.title = deal.highlight || deal.title;
+          if (deal.isExternal) {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          }
+          link.textContent = deal.isExternal ? deal.title : `${deal.title} →`;
+          chips.append(link);
+        });
+        benefitCell.append(chips);
+      }
+
+      if (!benefitText && !linkedDeals.length) {
+        benefitCell.textContent = "-";
+      }
+    }
     return row;
   }
 
@@ -354,6 +393,8 @@
       organizationIcon: organizationIconUrl(organization),
       tier,
       issuer,
+      bankNativeName: String(bankInfo.native_name || "").trim(),
+      bankEnglishName: String(bankInfo.english_name || bankKey || "").trim(),
       bankLogoUrl: resolveImageUrl(bankKey, String(bankInfo.logo || "").trim()),
       region,
       limitMap: normalizeLimitMap(limitValue, cardMeta.currency),
@@ -435,6 +476,10 @@
     cards = [];
     renderCreditStats(cards);
     renderRows();
+
+    if (typeof loadDealsItems === "function") {
+      await loadDealsItems();
+    }
 
     await loadCardsFromAssetsProgressively(mapCreditCard, {
       onBatch(batch) {
