@@ -91,6 +91,19 @@ select {
   text-decoration: none;
 }
 
+.organization-logo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.organization:hover .organization-logo {
+  transform: scale(1.06);
+}
+
 .organization-mark {
   display: grid;
   width: 36px;

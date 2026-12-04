@@ -1,13 +1,121 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="卡">
-  <rect width="64" height="64" rx="14" fill="#ffffff" />
-  <text
-    x="32"
-    y="38"
-    text-anchor="middle"
-    font-size="34"
-    font-family="Noto Serif SC, Source Han Serif SC, STSong, SimSun, serif"
-    fill="#111111"
-  >
-    卡
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="logoTitle logoDesc">
+  <title id="logoTitle">Abstract Bank Card Hub Logo - Silver &amp; White Edition</title>
+  <desc id="logoDesc">A minimalist 1:1 abstract geometric logo in silver-gray and white, composed of three interlocking metallic bank card planes, frosted white prism overlaps, an etched white EMV chip, dual silver-white network circles, data bars, and contactless signal arcs.</desc>
+
+  <defs>
+    
+    <linearGradient id="gradTitanium" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A4F59" />
+      <stop offset="55%" stop-color="#68707D" />
+      <stop offset="100%" stop-color="#535A66" />
+    </linearGradient>
+
+    <linearGradient id="gradSatinSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DDE1E7" />
+      <stop offset="100%" stop-color="#B0B7C3" />
+    </linearGradient>
+
+    <linearGradient id="gradBrushedSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9199A6" />
+      <stop offset="50%" stop-color="#767F8D" />
+      <stop offset="100%" stop-color="#616976" />
+    </linearGradient>
+
+    <linearGradient id="gradWhitePrism" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E2E6EC" />
+    </linearGradient>
+
+    <linearGradient id="gradPearlPrism" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E4E8EE" />
+      <stop offset="100%" stop-color="#C2C8D2" />
+    </linearGradient>
+
+    <linearGradient id="gradWhiteChip" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E6EAF0" />
+    </linearGradient>
+
+    <linearGradient id="gradArcInner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8CED8" />
+      <stop offset="100%" stop-color="#A6AEBC" />
+    </linearGradient>
+
+    <linearGradient id="gradArcOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8A92A0" />
+      <stop offset="100%" stop-color="#666E7C" />
+    </linearGradient>
+
+    
+    <clipPath id="clipPlane1">
+      <rect x="76" y="100" width="272" height="170" rx="26" transform="rotate(-20 212 185)" />
+    </clipPath>
+
+    <clipPath id="clipPlane3">
+      <rect x="158" y="210" width="298" height="188" rx="28" />
+    </clipPath>
+
+    <clipPath id="clipCircleLeft">
+      <circle cx="372" cy="289" r="23" />
+    </clipPath>
+  </defs>
+
+  
+  <g transform="translate(2, 6)">
+
+    
+    <g id="back-card-titanium">
+      <rect x="76" y="100" width="272" height="170" rx="26" fill="url(#gradTitanium)" transform="rotate(-20 212 185)" />
+      <g clip-path="url(#clipPlane1)">
+        <rect x="58" y="128" width="310" height="30" fill="#FFFFFF" fill-opacity="0.22" transform="rotate(-20 212 185)" />
+        <rect x="58" y="164" width="310" height="5" fill="#FFFFFF" fill-opacity="0.30" transform="rotate(-20 212 185)" />
+      </g>
+    </g>
+
+    
+    <g id="back-card-satin">
+      <rect x="54" y="302" width="186" height="118" rx="24" fill="url(#gradSatinSilver)" transform="rotate(16 147 361)" />
+      <rect x="54.75" y="302.75" width="184.5" height="116.5" rx="23.25" fill="none" stroke="#9AA2AF" stroke-opacity="0.35" stroke-width="1.5" transform="rotate(16 147 361)" />
+    </g>
+
+    
+    <g id="front-card-silver">
+      <rect x="158" y="210" width="298" height="188" rx="28" fill="url(#gradBrushedSilver)" />
+    </g>
+
+    
+    <g id="prism-intersections" clip-path="url(#clipPlane3)">
+      <rect x="76" y="100" width="272" height="170" rx="26" fill="url(#gradWhitePrism)" transform="rotate(-20 212 185)" />
+      <rect x="54" y="302" width="186" height="118" rx="24" fill="url(#gradPearlPrism)" transform="rotate(16 147 361)" />
+    </g>
+
+    
+    <rect x="158.75" y="210.75" width="296.5" height="186.5" rx="27.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" />
+
+    
+    <g id="card-signifiers">
+      <g id="abstract-chip">
+        <rect x="252" y="268" width="56" height="42" rx="9" fill="url(#gradWhiteChip)" />
+        <path d="M 252 289 H 308 M 274 268 V 289 M 288 289 V 310" stroke="#68707D" stroke-width="3.5" stroke-linecap="butt" fill="none" />
+      </g>
+
+      <g id="abstract-network-circles">
+        <circle cx="372" cy="289" r="23" fill="#FFFFFF" fill-opacity="0.96" />
+        <circle cx="399" cy="289" r="23" fill="#CBD1DA" fill-opacity="0.82" />
+        <circle cx="399" cy="289" r="23" fill="#FFFFFF" fill-opacity="1" clip-path="url(#clipCircleLeft)" />
+      </g>
+
+      <g id="abstract-data-bars">
+        <rect x="252" y="342" width="96" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.94" />
+        <rect x="362" y="342" width="60" height="12" rx="6" fill="#E2E6EC" fill-opacity="0.78" />
+      </g>
+    </g>
+
+    
+    <g id="contactless-arcs" fill="none" stroke-linecap="round">
+      <path d="M 379.58 143.63 A 42 42 0 0 1 408.75 173.84" stroke="url(#gradArcInner)" stroke-width="13" />
+      <path d="M 387.29 116.71 A 70 70 0 0 1 435.92 167.07" stroke="url(#gradArcOuter)" stroke-width="13" />
+    </g>
+
+  </g>
 </svg>

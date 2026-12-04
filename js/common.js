@@ -668,7 +668,7 @@
   }
 
   const primaryNavigationMarkup = [
-    ["卡片收藏", "index.html", isHome],
+    ["卡片汇总", "index.html", isHome],
     ["现持信用卡", "credit.html", isCredit],
     ["卡 BIN 一览", "bin.html", isBin],
     ["取款手续费", "withdrawal.html", isWithdrawal],
@@ -683,9 +683,14 @@
   if (navRoot) {
     navRoot.innerHTML = `
       <nav class="topbar" aria-label="页面导航">
-        <a class="organization" href="${rootPath}" aria-label="卡片收藏首页">
-          <span class="organization-mark" aria-hidden="true">卡</span>
-          <span>卡片收藏</span>
+        <a class="organization" href="${rootPath}" aria-label="卡片汇总首页">
+          <img
+            class="organization-logo"
+            src="${withBasePath("assets/favicon.svg")}"
+            alt=""
+            aria-hidden="true"
+          />
+          <span>卡片汇总</span>
         </a>
         <div class="toolbar">
           <button
