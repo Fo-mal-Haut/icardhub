@@ -42,6 +42,21 @@
       "limit": {
         "CNY": "125000"
       }
+    },
+    {
+      "name": "万事达哔哩哔哩2233联名借记卡",
+      "type": "Debit",
+      "organization": "Mastercard",
+      "tier": "Platinum",
+      "bin": "223300",
+      "currency": ["CNY"],
+      "desc": "",
+      "benefit": "境外消费笔笔返消费金1%，免收借记卡年费、账户管理费、境内ATM查询/取现手续费，不定期的境外消费返现活动、开卡礼等",
+      "ext": "jpg",
+      "status": "active",
+      "acquired": "2026-10",
+      "branch": "中国银行新造支行",
+      "link": "https://www.boc.cn/bcservice/bc2/202609/t20260922_25693703.html"
     }
   ]
 }
