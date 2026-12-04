@@ -10,6 +10,7 @@
       "cap": "每人每月最多中奖 1 次（非 100% 中奖）；12 月投放一等奖文具套装 2,000 份、二等奖 B站大会员月卡 4,000 份，按月清空",
       "start_date": "2026-12-01",
       "end_date": "2026-12-31",
+      "status": "registered",
       "url": "",
       "doc": "docs/deals/boc-bilibili-pay-lucky-draw.html",
       "cards": [
@@ -27,6 +28,7 @@
       "cap": "每人限享 1 次，奖品二选一：B站大会员月卡 15 万份 / 千里江山周边卡套 5 千份，先到先得领完即止",
       "start_date": "2026-12-01",
       "end_date": "2026-12-31",
+      "status": "",
       "url": "",
       "doc": "docs/deals/boc-bilibili-open-card-gift.html",
       "cards": [
@@ -44,6 +46,7 @@
       "cap": "活动期内每张合资格汇丰 Mastercard 累计上限 ¥25（先扣费，数日后返还）",
       "start_date": "",
       "end_date": "2026-12-31",
+      "status": "",
       "url": "https://hkg.mastercardservices.com/home?language=zh_HK",
       "doc": "docs/deals/hsbc-hk-mastercard-cn-transit-25.html",
       "cards": [
@@ -61,6 +64,7 @@
       "cap": "共收录 43 项子活动，各商户单笔/月度上限详见专区列表",
       "start_date": "2026-01-01",
       "end_date": "",
+      "status": "",
       "url": "https://www.mcomp.com.cn/bocDebit/showOfferH5OfferList/?category=137&categoryname=%E7%9B%AE%E7%9A%84%E5%9C%B0&secondcon=138",
       "doc": "docs/deals/boc-mastercard-debit-jp.html",
       "cards": [],
@@ -76,6 +80,7 @@
       "cap": "单次上限 5 元，单日限 2 次 / 单周限 14 次（名额有限，先到先得）",
       "start_date": "2026-11-18",
       "end_date": "2026-12-30",
+      "status": "",
       "url": "",
       "doc": "docs/deals/icbc-gz-transit-10pct.html",
       "cards": [
@@ -93,6 +98,7 @@
       "cap": "单人限 1 次，最高立减 50 元（总奖池 107 万元，先到先得）",
       "start_date": "2026-11-25",
       "end_date": "2027-03-31",
+      "status": "",
       "url": "",
       "doc": "docs/deals/unionpay-overseas-mobile-pay-50.html",
       "cards": [

@@ -5,6 +5,7 @@
     compareText,
     createExternalLink,
     createFilterTag,
+    getDealStatus,
     loadCardsFromAssets,
     loadDealsItems,
     normalizeCardStatus,
@@ -21,11 +22,26 @@
     cancelled: "注销",
   };
 
+  const DEAL_STATUS_LABELS = {
+    active: "进行中",
+    registered: "已报名",
+    completed: "已完成",
+    expired: "已过期",
+  };
+
+  const VALID_STATUS_FILTERS = [
+    "all",
+    "active",
+    "registered",
+    "completed",
+    "expired",
+  ];
+
   const EXPIRING_SOON_DAYS = 14;
 
   const statsRoot = document.querySelector("#dealsStats");
   const searchInput = document.querySelector("#dealsSearchInput");
-  const validityGroup = document.querySelector("#dealsValidityGroup");
+  const statusGroup = document.querySelector("#dealsValidityGroup");
   const sourceFilterWrap = document.querySelector("#dealsSourceFilterWrap");
   const sourceFilterTrigger = document.querySelector("#dealsSourceFilterTrigger");
   const sourceFilterLabel = document.querySelector("#dealsSourceFilterLabel");
@@ -38,88 +54,31 @@
   let deals = [];
   let localCards = [];
   let banksByKey = new Map();
-  let validityFilter = "valid";
+  let statusFilter = "all";
   let sourceFilter = "all";
 
-  function getTodayLocalDate() {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  }
-
-  function parseIsoDate(value) {
-    const text = String(value || "").trim();
-    const match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (!match) return null;
-    const year = Number(match[1]);
-    const month = Number(match[2]) - 1;
-    const day = Number(match[3]);
-    const parsed = new Date(year, month, day);
-    if (
-      parsed.getFullYear() !== year ||
-      parsed.getMonth() !== month ||
-      parsed.getDate() !== day
-    ) {
-      return null;
-    }
-    return parsed;
-  }
-
-  function computeDealValidity(startDateStr, endDateStr) {
-    const endDate = parseIsoDate(endDateStr);
-    if (!endDate) {
-      return {
-        state: "ongoing",
-        label: "长期有效",
-        isExpired: false,
-        isExpiringSoon: false,
-        sortGroup: 2,
-        daysLeft: Number.POSITIVE_INFINITY,
-      };
-    }
-
-    const today = getTodayLocalDate();
-    const msPerDay = 24 * 60 * 60 * 1000;
-    const diffDays = Math.round((endDate.getTime() - today.getTime()) / msPerDay);
-
-    if (diffDays < 0) {
-      return {
-        state: "expired",
-        label: "已结束",
-        isExpired: true,
-        isExpiringSoon: false,
-        sortGroup: 3,
-        daysLeft: diffDays,
-      };
-    }
-
-    if (diffDays <= EXPIRING_SOON_DAYS) {
-      return {
-        state: "expiring",
-        label: diffDays === 0 ? "今日截止" : `剩 ${diffDays} 天`,
-        isExpired: false,
-        isExpiringSoon: true,
-        sortGroup: 0,
-        daysLeft: diffDays,
-      };
-    }
-
-    return {
-      state: "active",
-      label: "进行中",
-      isExpired: false,
-      isExpiringSoon: false,
-      sortGroup: 1,
-      daysLeft: diffDays,
-    };
-  }
-
-  function formatPeriod(startDate, endDate) {
+  function formatPeriod(startDate, endDate, dealStatus) {
     const start = String(startDate || "").trim();
     const end = String(endDate || "").trim();
-    if (start && end) return `${start} ~ ${end}`;
-    if (end) return `截至 ${end}`;
-    if (start) return `${start} 起 · 长期`;
-    return "长期有效";
+    let base = "长期有效";
+    if (start && end) base = `${start} ~ ${end}`;
+    else if (end) base = `截至 ${end}`;
+    else if (start) base = `${start} 起 · 长期`;
+
+    if (
+      dealStatus &&
+      !dealStatus.isExpired &&
+      dealStatus.state !== "completed" &&
+      dealStatus.isExpiringSoon
+    ) {
+      const suffix =
+        dealStatus.daysLeft === 0
+          ? "今日截止"
+          : `剩 ${dealStatus.daysLeft} 天`;
+      return `${base} · ${suffix}`;
+    }
+
+    return base;
   }
 
   function resolveSourceMeta(source, sourceType) {
@@ -232,7 +191,7 @@
     const url = String(entry?.url || "").trim();
     const doc = String(entry?.doc || "").trim();
     const note = String(entry?.note || "").trim();
-    const validity = computeDealValidity(startDate, endDate);
+    const status = getDealStatus(entry, EXPIRING_SOON_DAYS);
     const boundCards = toArray(entry?.cards)
       .map(resolveBoundCard)
       .filter(Boolean);
@@ -250,11 +209,11 @@
       cap,
       startDate,
       endDate,
-      period: formatPeriod(startDate, endDate),
+      period: formatPeriod(startDate, endDate, status),
       url,
       doc,
       note,
-      validity,
+      status,
       boundCards,
       searchText: [
         source,
@@ -264,6 +223,7 @@
         threshold,
         cap,
         note,
+        status.label,
         ...boundCards.map((c) => c.searchText),
       ]
         .join(" ")
@@ -273,14 +233,14 @@
 
   function sortDeals(list) {
     return list.slice().sort((a, b) => {
-      const groupDiff = a.validity.sortGroup - b.validity.sortGroup;
+      const groupDiff = a.status.sortGroup - b.status.sortGroup;
       if (groupDiff !== 0) return groupDiff;
 
-      if (!a.validity.isExpired && a.validity.daysLeft !== b.validity.daysLeft) {
-        return a.validity.daysLeft - b.validity.daysLeft;
+      if (!a.status.isExpired && a.status.daysLeft !== b.status.daysLeft) {
+        return a.status.daysLeft - b.status.daysLeft;
       }
 
-      if (a.validity.isExpired && b.validity.isExpired) {
+      if (a.status.isExpired && b.status.isExpired) {
         const endDiff = compareText(b.endDate, a.endDate);
         if (endDiff !== 0) return endDiff;
       }
@@ -294,18 +254,27 @@
 
   function getUrlState() {
     const params = new URLSearchParams(window.location.search);
-    const validity = String(params.get("validity") || "valid").trim().toLowerCase();
+    const rawStatus = String(params.get("status") || "").trim().toLowerCase();
+    const legacyValidity = String(params.get("validity") || "").trim().toLowerCase();
+
+    let status = "all";
+    if (VALID_STATUS_FILTERS.includes(rawStatus)) {
+      status = rawStatus;
+    } else if (legacyValidity === "expired") {
+      status = "expired";
+    }
+
     return {
       search: params.get("search") || "",
       source: params.get("source") || "all",
-      validity: ["valid", "all", "expired"].includes(validity) ? validity : "valid",
+      status,
     };
   }
 
   function applyUrlState(state = getUrlState()) {
     if (searchInput) searchInput.value = state.search;
     sourceFilter = state.source || "all";
-    validityFilter = state.validity || "valid";
+    statusFilter = state.status || "all";
   }
 
   function updateUrlState() {
@@ -314,7 +283,7 @@
 
     if (search) params.set("search", search);
     if (sourceFilter !== "all") params.set("source", sourceFilter);
-    if (validityFilter !== "valid") params.set("validity", validityFilter);
+    if (statusFilter !== "all") params.set("status", statusFilter);
 
     const query = params.toString();
     const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
@@ -420,37 +389,50 @@
     sourceFilterTrigger.setAttribute("aria-expanded", "false");
   }
 
-  function syncValidityButtons() {
-    if (!validityGroup) return;
-    validityGroup.querySelectorAll(".deals-validity-btn").forEach((button) => {
-      const active = button.dataset.validity === validityFilter;
+  function syncStatusButtons() {
+    if (!statusGroup) return;
+    statusGroup.querySelectorAll(".deals-validity-btn").forEach((button) => {
+      const active = button.dataset.status === statusFilter;
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
   }
 
+  function syncStatTiles() {
+    if (!statsRoot) return;
+    statsRoot.querySelectorAll(".stat").forEach((tile) => {
+      const active = tile.dataset.status === statusFilter;
+      tile.classList.toggle("is-active", active);
+      tile.setAttribute("aria-pressed", String(active));
+    });
+  }
+
   function renderStats() {
     if (!statsRoot) return;
-    const validCount = deals.filter((d) => !d.validity.isExpired).length;
-    const expiringCount = deals.filter((d) => d.validity.isExpiringSoon).length;
-    const expiredCount = deals.filter((d) => d.validity.isExpired).length;
+    const activeCount = deals.filter((d) => d.status.state === "active").length;
+    const registeredCount = deals.filter((d) => d.status.state === "registered").length;
+    const completedCount = deals.filter((d) => d.status.state === "completed").length;
+    const expiredCount = deals.filter((d) => d.status.state === "expired").length;
 
     const items = [
-      { label: "有效活动", count: validCount, targetValidity: "valid" },
-      { label: "即将到期", count: expiringCount, targetValidity: "valid" },
-      { label: "已结束", count: expiredCount, targetValidity: "expired" },
+      { label: "进行中", count: activeCount, targetStatus: "active" },
+      { label: "已报名", count: registeredCount, targetStatus: "registered" },
+      { label: "已完成", count: completedCount, targetStatus: "completed" },
+      { label: "已过期", count: expiredCount, targetStatus: "expired" },
     ];
 
     statsRoot.replaceChildren();
     items.forEach((item) => {
       const tile = document.createElement("div");
       tile.className = "stat";
+      tile.dataset.status = item.targetStatus;
       tile.tabIndex = 0;
       tile.setAttribute("role", "button");
       tile.setAttribute("aria-label", `${item.label} ${item.count}`);
       tile.innerHTML = `<strong>${item.count}</strong><span>${item.label}</span>`;
       const activate = () => {
-        validityFilter = item.targetValidity;
+        statusFilter =
+          statusFilter === item.targetStatus ? "all" : item.targetStatus;
         render();
       };
       tile.addEventListener("click", activate);
@@ -462,6 +444,7 @@
       });
       statsRoot.append(tile);
     });
+    syncStatTiles();
   }
 
   function renderActiveFilters() {
@@ -478,11 +461,11 @@
       );
     }
 
-    if (validityFilter !== "valid") {
-      const label = validityFilter === "expired" ? "已结束" : "全部活动";
+    if (statusFilter !== "all") {
+      const label = DEAL_STATUS_LABELS[statusFilter] || statusFilter;
       activeFiltersRoot.append(
         createFilterTag(label, () => {
-          validityFilter = "valid";
+          statusFilter = "all";
           render();
         }),
       );
@@ -491,8 +474,10 @@
 
   function buildDealCard(deal) {
     const node = template.content.firstElementChild.cloneNode(true);
-    if (deal.validity.isExpired) {
+    if (deal.status.state === "expired") {
       node.classList.add("is-expired");
+    } else if (deal.status.state === "completed") {
+      node.classList.add("is-completed");
     }
 
     const sourceBadge = node.querySelector(".deal-source-badge");
@@ -515,8 +500,8 @@
 
     const statusPill = node.querySelector(".deal-status-pill");
     if (statusPill) {
-      statusPill.textContent = deal.validity.label;
-      statusPill.classList.add(`is-${deal.validity.state}`);
+      statusPill.textContent = deal.status.label;
+      statusPill.classList.add(`is-${deal.status.state}`);
     }
 
     node.querySelector(".deal-title").textContent = deal.title;
@@ -606,7 +591,8 @@
     }
 
     updateUrlState();
-    syncValidityButtons();
+    syncStatusButtons();
+    syncStatTiles();
     updateSourceTriggerLabel();
     renderActiveFilters();
 
@@ -616,8 +602,9 @@
 
     const filtered = sortDeals(
       deals.filter((deal) => {
-        if (validityFilter === "valid" && deal.validity.isExpired) return false;
-        if (validityFilter === "expired" && !deal.validity.isExpired) return false;
+        if (statusFilter !== "all" && deal.status.state !== statusFilter) {
+          return false;
+        }
         if (sourceFilter !== "all" && deal.sourceKey !== sourceFilter) return false;
         if (search && !deal.searchText.includes(search)) return false;
         return true;
@@ -641,9 +628,9 @@
   function bindEvents() {
     searchInput?.addEventListener("input", render);
 
-    validityGroup?.querySelectorAll(".deals-validity-btn").forEach((button) => {
+    statusGroup?.querySelectorAll(".deals-validity-btn").forEach((button) => {
       button.addEventListener("click", () => {
-        validityFilter = button.dataset.validity || "valid";
+        statusFilter = button.dataset.status || "all";
         render();
       });
     });

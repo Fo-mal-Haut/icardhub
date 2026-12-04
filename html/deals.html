@@ -41,28 +41,42 @@
           class="deals-validity-group"
           id="dealsValidityGroup"
           role="group"
-          aria-label="活动有效性筛选"
+          aria-label="活动状态筛选"
         >
           <button
             type="button"
             class="deals-validity-btn is-active"
-            data-validity="valid"
+            data-status="all"
           >
-            仅看有效
+            全部
           </button>
           <button
             type="button"
             class="deals-validity-btn"
-            data-validity="all"
+            data-status="active"
           >
-            全部活动
+            进行中
           </button>
           <button
             type="button"
             class="deals-validity-btn"
-            data-validity="expired"
+            data-status="registered"
           >
-            已结束
+            已报名
+          </button>
+          <button
+            type="button"
+            class="deals-validity-btn"
+            data-status="completed"
+          >
+            已完成
+          </button>
+          <button
+            type="button"
+            class="deals-validity-btn"
+            data-status="expired"
+          >
+            已过期
           </button>
         </div>
 

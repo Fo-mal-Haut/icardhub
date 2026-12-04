@@ -4,9 +4,19 @@
 
 body[data-page="deals"] .deals-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  width: min(100%, 380px);
+  width: min(100%, 480px);
+}
+
+body[data-page="deals"] .deals-stats .stat.is-active {
+  background: var(--accent-container);
+  box-shadow: var(--shadow-subtle);
+}
+
+body[data-page="deals"] .deals-stats .stat.is-active strong,
+body[data-page="deals"] .deals-stats .stat.is-active span {
+  color: var(--on-accent-container);
 }
 
 .deals-filter-row {
@@ -147,15 +157,19 @@ body[data-page="deals"] .deals-stats {
   white-space: nowrap;
 }
 
-.deal-status-pill.is-ongoing,
 .deal-status-pill.is-active {
   background: var(--positive-container);
   color: var(--positive);
 }
 
-.deal-status-pill.is-expiring {
+.deal-status-pill.is-registered {
   background: var(--warning-container);
   color: var(--warning);
+}
+
+.deal-status-pill.is-completed {
+  background: var(--accent-container);
+  color: var(--on-accent-container);
 }
 
 .deal-status-pill.is-expired {
@@ -376,14 +390,27 @@ a.deal-card-chip:focus-visible {
 }
 
 @media (max-width: 560px) {
+  body[data-page="deals"] .deals-stats {
+    gap: 8px;
+  }
+
+  body[data-page="deals"] .deals-stats .stat {
+    min-width: 0;
+    padding: 12px 10px;
+    border-radius: var(--radius-bento-sm);
+  }
+
   .deals-validity-group {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
+    border-radius: var(--radius-bento-sm);
   }
 
   .deals-validity-btn {
-    flex: 1 1 0;
-    padding: 0 8px;
+    flex: 1 1 auto;
+    padding: 0 10px;
+    white-space: nowrap;
   }
 
   .deal-card {

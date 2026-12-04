@@ -407,64 +407,83 @@
     return items.slice();
   }
 
-  function getDealValidity(endDateStr, expiringSoonDays = 14) {
-    const text = String(endDateStr || "").trim();
+  function normalizeDealManualStatus(value) {
+    const raw = String(value || "").trim().toLowerCase();
+    if (raw === "registered" || raw === "已报名") return "registered";
+    if (raw === "completed" || raw === "已完成") return "completed";
+    return "";
+  }
+
+  function parseDealIsoDate(dateStr) {
+    const text = String(dateStr || "").trim();
     const match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (!match) {
-      return {
-        state: "ongoing",
-        label: "长期有效",
-        isExpired: false,
-        isExpiringSoon: false,
-        sortGroup: 2,
-        daysLeft: Number.POSITIVE_INFINITY,
-      };
-    }
+    if (!match) return null;
 
     const year = Number(match[1]);
     const month = Number(match[2]) - 1;
     const day = Number(match[3]);
-    const endDate = new Date(year, month, day);
+    const parsed = new Date(year, month, day);
     if (
-      endDate.getFullYear() !== year ||
-      endDate.getMonth() !== month ||
-      endDate.getDate() !== day
+      parsed.getFullYear() !== year ||
+      parsed.getMonth() !== month ||
+      parsed.getDate() !== day
     ) {
+      return null;
+    }
+    return parsed;
+  }
+
+  function getDealStatus(dealOrEndDate, expiringSoonDays = 14) {
+    const isObject = Boolean(dealOrEndDate && typeof dealOrEndDate === "object");
+    const endDateStr = isObject ? dealOrEndDate.end_date : dealOrEndDate;
+    const manualStatus = isObject
+      ? normalizeDealManualStatus(dealOrEndDate.status)
+      : "";
+
+    const endDate = parseDealIsoDate(endDateStr);
+    let daysLeft = Number.POSITIVE_INFINITY;
+
+    if (endDate) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      daysLeft = Math.round(
+        (endDate.getTime() - today.getTime()) / (24 * 60 * 60 * 1000),
+      );
+
+      if (daysLeft < 0) {
+        return {
+          state: "expired",
+          label: "已过期",
+          isExpired: true,
+          isExpiringSoon: false,
+          sortGroup: 3,
+          daysLeft,
+        };
+      }
+    }
+
+    const isExpiringSoon =
+      Number.isFinite(daysLeft) && daysLeft <= expiringSoonDays;
+
+    if (manualStatus === "registered") {
       return {
-        state: "ongoing",
-        label: "长期有效",
+        state: "registered",
+        label: "已报名",
+        isExpired: false,
+        isExpiringSoon,
+        sortGroup: 0,
+        daysLeft,
+      };
+    }
+
+    if (manualStatus === "completed") {
+      return {
+        state: "completed",
+        label: "已完成",
         isExpired: false,
         isExpiringSoon: false,
         sortGroup: 2,
-        daysLeft: Number.POSITIVE_INFINITY,
-      };
-    }
-
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diffDays = Math.round(
-      (endDate.getTime() - today.getTime()) / (24 * 60 * 60 * 1000),
-    );
-
-    if (diffDays < 0) {
-      return {
-        state: "expired",
-        label: "已结束",
-        isExpired: true,
-        isExpiringSoon: false,
-        sortGroup: 3,
-        daysLeft: diffDays,
-      };
-    }
-
-    if (diffDays <= expiringSoonDays) {
-      return {
-        state: "expiring",
-        label: diffDays === 0 ? "今日截止" : `剩 ${diffDays} 天`,
-        isExpired: false,
-        isExpiringSoon: true,
-        sortGroup: 0,
-        daysLeft: diffDays,
+        daysLeft,
       };
     }
 
@@ -472,10 +491,14 @@
       state: "active",
       label: "进行中",
       isExpired: false,
-      isExpiringSoon: false,
+      isExpiringSoon,
       sortGroup: 1,
-      daysLeft: diffDays,
+      daysLeft,
     };
+  }
+
+  function getDealValidity(endDateStr, expiringSoonDays = 14) {
+    return getDealStatus({ end_date: endDateStr }, expiringSoonDays);
   }
 
   function dealRefMatchesCard(ref, card) {
@@ -523,7 +546,7 @@
       const refs = toArray(deal?.cards);
       if (!refs.some((ref) => dealRefMatchesCard(ref, card))) continue;
 
-      const validity = getDealValidity(deal?.end_date);
+      const validity = getDealStatus(deal);
       if (!includeExpired && validity.isExpired) continue;
 
       const title = String(deal?.title || "").trim();
@@ -597,6 +620,8 @@
     loadCardsFromAssetsProgressively,
     loadReferralItems,
     loadDealsItems,
+    normalizeDealManualStatus,
+    getDealStatus,
     getDealValidity,
     getLinkedDealsForCard,
     loadFooterLinks,

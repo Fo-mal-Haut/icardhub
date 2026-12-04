@@ -60,6 +60,7 @@ Insert the new entry near the **top** of `items[]` in `assets/deals.json` (or up
   "cap": "单笔/单人上限、次数限制及总奖池提示",
   "start_date": "YYYY-MM-DD",
   "end_date": "YYYY-MM-DD 或空字符串表示长期有效",
+  "status": "可选：留空由时间自动判断进行中/已过期；手动填 registered（已报名）或 completed（已完成），过期后一律自动显示已过期",
   "url": "官方活动页链接；无干净官链且已写站内攻略时留空",
   "doc": "docs/deals/<id>.html（仅当生成了站内攻略文档时填写，否则留空）",
   "cards": [

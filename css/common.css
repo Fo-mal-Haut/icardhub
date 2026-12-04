@@ -1703,15 +1703,24 @@ body[data-page="home"] #stats {
   white-space: nowrap;
 }
 
-.modal-deal-status.is-ongoing,
 .modal-deal-status.is-active {
   background: var(--positive-container);
   color: var(--positive);
 }
 
-.modal-deal-status.is-expiring {
+.modal-deal-status.is-registered {
   background: var(--warning-container);
   color: var(--warning);
+}
+
+.modal-deal-status.is-completed {
+  background: var(--accent-container);
+  color: var(--on-accent-container);
+}
+
+.modal-deal-status.is-expired {
+  background: var(--surface-container);
+  color: var(--muted);
 }
 
 .modal-deal-arrow {

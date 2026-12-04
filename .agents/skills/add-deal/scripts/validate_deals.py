@@ -15,6 +15,7 @@ DEALS_PATH = ROOT / "assets" / "deals.json"
 DIST_DIR = ROOT / "dist"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 VALID_SOURCE_TYPES = {"bank", "organization"}
+VALID_MANUAL_STATUSES = {"", "registered", "completed"}
 REQUIRED_FIELDS = ("id", "source", "source_type", "title", "highlight")
 
 
@@ -99,6 +100,12 @@ def cmd_verify() -> int:
                 errors.append(
                     f"[{label}] invalid {date_field} '{date_val}' (expected YYYY-MM-DD)"
                 )
+
+        manual_status = str(deal.get("status", "")).strip().lower()
+        if manual_status not in VALID_MANUAL_STATUSES:
+            errors.append(
+                f"[{label}] invalid status '{manual_status}' (expected '', 'registered', or 'completed')"
+            )
 
         for ref in deal.get("cards", []):
             if ref not in card_refs:
